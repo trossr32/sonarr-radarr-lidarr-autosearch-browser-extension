@@ -480,12 +480,12 @@ let sessionId,
             id: 'sonarr',
             configs: [
                 {
-                    versionMatch: /^2/,
+                    versionMatch: /^2(\.|$)/,
                     searchPath: '/addseries/',
                     searchInputSelector: '.add-series-search .x-series-search'
                 },
                 {
-                    versionMatch: /^[3|4|5|6]/,
+                    versionMatch: /^([3-9]|\d{2,})(\.|$)/,
                     searchPath: '/add/new/',
                     searchInputSelector: 'input[name="seriesLookup"]'
                 }
@@ -495,12 +495,12 @@ let sessionId,
             id: 'radarr',
             configs: [
                 {
-                    versionMatch: /^[0|2]/,
+                    versionMatch: /^[02](\.|$)/,
                     searchPath: '/addmovies/',
                     searchInputSelector: '.add-movies-search .x-movies-search'
                 },
                 {
-                    versionMatch: /^[3|4|5|6]/,
+                    versionMatch: /^([3-9]|\d{2,})(\.|$)/,
                     searchPath: '/add/new/',
                     searchInputSelector: 'input[name="movieLookup"]'
                 }
