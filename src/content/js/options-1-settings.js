@@ -143,7 +143,7 @@ var initialiseBasicForm = function (settings) {
         ).val(site.name || title(site.type, true));
         const left = $('<div class="flex items-center gap-3"></div>')
             .append($(`<span id="${site.id}HeaderIcon" class="inline-flex h-8 w-8 items-center justify-center"></span>`)
-                .append($(getIconFromSiteIconConfig(site.icon, 'width:32px;height:32px;', 'icon h-8 w-8'))))
+                .append(buildSiteIconPreview(site)))
             .append($nameInput);
 
         const right = $('<div class="flex items-center gap-2 ml-auto"></div>');
@@ -280,7 +280,15 @@ var initialiseBasicForm = function (settings) {
             .append($(`<div class="w-40 shrink-0"><div for="${site.id}IconBg" class="text-sm pt-1">Icon background colour</div></div>`))
             .append($bgInput);
 
-        iconRow.append(fgGroup, bgGroup);
+        const $customIconInput = $(`<input type="text" id="${site.id}IconCustomUrl" data-site-id="${site.id}" placeholder="https://example.com/icons/radarr-4k.png" maxlength="${sanitizeCustomIconUrl.maxLength}" autocomplete="off" spellcheck="false" aria-describedby="${site.id}IconCustomUrlHelp" class="text-white flex-1 min-w-0 rounded-md border border-slate-600 bg-slate-800 px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:cursor-not-allowed" />`)
+            .val(site.icon && site.icon.customUrl ? site.icon.customUrl : '');
+        const customIconGroup = $('<div class="flex items-center gap-4"></div>')
+            .append($(`<div class="w-40 shrink-0"><div for="${site.id}IconCustomUrl" class="text-sm pt-1">Custom icon URL</div></div>`))
+            .append($customIconInput);
+        const customIconHelp = $(`<p id="${site.id}IconCustomUrlHelp" class="text-xs text-slate-400">Optional. The web address of an image (PNG or SVG) to show instead of the built-in icon, handy for telling apart instances of the same type such as a 4K Radarr. Leave blank to use the built-in icon with the colours above.</p>`);
+        const customIconInvalid = $(`<p id="${site.id}IconCustomUrlInvalid" class="hidden text-xs text-rose-400">Enter a full address starting with https:// or http://, no longer than ${sanitizeCustomIconUrl.maxLength} characters. The built-in icon is being used until then.</p>`);
+
+        iconRow.append(fgGroup, bgGroup, customIconGroup, customIconHelp, customIconInvalid);
         footer.append(iconRow);
 
         const adv = $('<div class="js-adv-block border-t border-slate-700"></div>');
@@ -369,6 +377,15 @@ var initialiseBasicForm = function (settings) {
             await updateSiteIconUI(site.id, cur.sites.find(s=>s.id===site.id), true);
             
             updateTestButtonState(site.id);
+        });
+
+        // Custom icon URL, save as-you-type and refresh the header preview
+        $customIconInput.on('input change', async function () {
+            await setSettingsPropertiesFromForm();
+
+            const cur = await getSettings();
+
+            await updateSiteIconUI(site.id, cur.sites.find(s => s.id === site.id));
         });
 
         // Advanced fields save as-you-type
@@ -585,7 +602,7 @@ var initialiseBasicForm = function (settings) {
             name: 'Sonarr',
             domain: 'http://localhost:8989',
             enabled: true,
-            searchPath: '/add/new/',
+            searchPath: '/add/new?term=',
             searchInputSelector: 'input[name="seriesLookup"]',
             menuText: 'Search Sonarr',
             apiKey: '',
@@ -654,6 +671,25 @@ async function setSettingsPropertiesFromForm() {
             s.icon.fg = newFg;
             s.icon.bg = newBg;
         }
+
+        // Persist the custom icon URL if the input exists. An address that isn't usable is not saved,
+        // so the built-in icon stays in place while one is being typed.
+        const $customIcon = $(`#${s.id}IconCustomUrl`);
+
+        if ($customIcon.length) {
+            const customUrl = ($customIcon.val() || '').trim();
+            const usable = customUrl !== '' && sanitizeCustomIconUrl(customUrl) !== null;
+
+            if (!s.icon) s.icon = { type: (s.type.indexOf('readarr')>=0 ? 'readarr' : s.type), fg: null, bg: null };
+
+            if (usable) {
+                s.icon.customUrl = customUrl;
+            } else {
+                delete s.icon.customUrl;
+            }
+
+            $(`#${s.id}IconCustomUrlInvalid`).toggleClass('hidden', customUrl === '' || usable);
+        }
         
         if (prevType !== s.type) {
             s.menuText = `Search ${title(s.type, true)}`;
@@ -688,6 +724,7 @@ function setBasicSiteEnabledState(siteId, enabled) {
     const $apiKey = $(`#${siteId}ApiKey`);
     const $fg = $(`#${siteId}IconFg`);
     const $bg = $(`#${siteId}IconBg`);
+    const $customIcon = $(`#${siteId}IconCustomUrl`);
     const $test = $(`#${siteId}ApiKeyTest`);
     const hintId = `${siteId}BasicDisabledHint`;
     
@@ -719,6 +756,7 @@ function setBasicSiteEnabledState(siteId, enabled) {
     // Spectrum picker enable/disable
     if ($fg.length) { $fg.prop('disabled', disabled); setSpectrumEnabled($fg, !disabled); }
     if ($bg.length) { $bg.prop('disabled', disabled); setSpectrumEnabled($bg, !disabled); }
+    if ($customIcon.length) { $customIcon.prop('disabled', disabled).toggleClass(DISABLED_CLASSES, disabled); }
 
     if ($test.length) { 
         $test.prop('disabled', disabled).attr('aria-disabled', disabled ? 'true' : null).attr('title', disabled ? 'Enable this site to test' : null).toggleClass(DISABLED_CLASSES, disabled); 
@@ -866,6 +904,23 @@ var updateAdvancedForm = function (settings) {
 };
 
 /**
+ * Build the icon shown in a site card header: the custom icon image if a usable URL is set (falling back to the
+ * built-in icon if it can't be loaded), otherwise the built-in SVG icon in the site's colours.
+ * @param {SiteSetting} site
+ * @returns {jQuery}
+ */
+function buildSiteIconPreview(site) {
+    const $builtIn = $(getIconFromSiteIconConfig(site.icon, 'width:32px;height:32px;', 'icon h-8 w-8'));
+    const customUrl = sanitizeCustomIconUrl(site.icon && site.icon.customUrl);
+
+    if (!customUrl) return $builtIn;
+
+    return $('<img class="icon h-8 w-8 object-contain" alt="">')
+        .on('error', function () { $(this).replaceWith($builtIn); })
+        .attr('src', customUrl);
+}
+
+/**
  * Update the rendered header SVG icon and inputs for a site
  * @param {string} siteId
  * @param {object|null} siteObj Optional site object to avoid refetch
@@ -880,7 +935,7 @@ async function updateSiteIconUI(siteId, siteObj = null, forceDefault = false) {
         const $wrap = $(`#${site.id}HeaderIcon`);
         
         if ($wrap.length) {
-            $wrap.empty().append($(getIconFromSiteIconConfig(site.icon, null, 'icon h-8 w-8')));
+            $wrap.empty().append(buildSiteIconPreview(site));
         }
         
         // keep inputs in sync if present

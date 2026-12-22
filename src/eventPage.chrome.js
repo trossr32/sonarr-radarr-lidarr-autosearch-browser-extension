@@ -259,7 +259,10 @@ async function buildMenus(settings) {
     const enabledSites = (settings.sites || []).filter(site => site.enabled);
     if (enabledSites.length === 0) return;
 
-    browser.contextMenus.create({ title: 'Search Servarr', id: 'sonarrRadarrLidarr', contexts: ['selection'] });
+    // An optional access key lets the entry be given a letter that doesn't clash with the browser's own entries
+    const rootTitle = applyMenuAccessKey('Search Servarr', settings.config.contextMenuAccessKey);
+
+    browser.contextMenus.create({ title: rootTitle, id: 'sonarrRadarrLidarr', contexts: ['selection'] });
 
     function titleType(type) {
         if (!type) return '';
@@ -311,9 +314,8 @@ async function onClickHandler(info, tab) {
 
     for (const site of settings.sites || []) {
         if (info.menuItemId === `${site.id}Menu`) {
-            const term = (info.selectionText || '').replace(/\./g, '');
             await browser.tabs.create({
-                url: site.domain.replace(/\/$/, '') + site.searchPath + encodeURIComponent(term).replace(/%3A/g, ':')
+                url: buildServarrSearchUrl(site, info.selectionText)
             });
         }
     }

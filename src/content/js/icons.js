@@ -97,6 +97,34 @@ function getSiteIconConfig(type) {
 }
 
 /**
+ * Validate a user-supplied custom icon URL (see SiteIconConfig.customUrl). Only absolute http(s) URLs are accepted,
+ * and only up to sanitizeCustomIconUrl.maxLength characters: every setting shares one 8KB browser.storage.sync item, so
+ * an overlong address could stop settings from saving at all.
+ * The returned URL is normalised and has quotes and brackets escaped, so it is safe to set as an attribute value or to
+ * place inside a CSS url('...').
+ * @param {string} url
+ * @returns {string|null} The usable URL, or null if there isn't one
+ */
+function sanitizeCustomIconUrl(url) {
+    if (typeof url !== 'string' || url.trim() === '') return null;
+
+    if (url.trim().length > sanitizeCustomIconUrl.maxLength) return null;
+
+    try {
+        const parsed = new URL(url.trim());
+
+        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+
+        return parsed.href.replace(/'/g, '%27').replace(/"/g, '%22').replace(/\(/g, '%28').replace(/\)/g, '%29');
+    } catch (e) {
+        return null;
+    }
+}
+
+// a property rather than a constant, because this file can be injected into the same page more than once
+sanitizeCustomIconUrl.maxLength = 500;
+
+/**
  * Get SVG icon as data URI for use as CSS background image
  * @param {string} type Icon type
  * @param {string} fg Foreground color

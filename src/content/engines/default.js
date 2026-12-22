@@ -7,6 +7,7 @@
  * @property {string} type Icon base type (usually same as site type, e.g. "sonarr" or "readarr").
  * @property {string} [fg] Foreground hex colour (e.g. "#ffffff").
  * @property {string} [bg] Background hex colour (e.g. "#000000").
+ * @property {string} [customUrl] Optional http(s) image URL shown instead of the built-in icon.
  */
 
 /**
@@ -251,6 +252,7 @@
                         if (el.querySelector(`[data-servarr-ext-${site.id}-completed="true"]`)) return;
 
                         var iconUrl = getIconAsDataUri((site.icon && site.icon.type) || site.type, site.icon && site.icon.fg, site.icon && site.icon.bg);
+                        var customIconUrl = sanitizeCustomIconUrl(site.icon && site.icon.customUrl);
 
                         var a = document.createElement('a');
                         a.href = link;
@@ -266,7 +268,15 @@
                         svg.setAttribute('style', styles || iconStyle);
                         svg.setAttribute('viewBox', '0 0 48 48');
                         var svgImage = document.createElementNS(SVG_NS, 'image');
-                        svgImage.setAttribute('href', iconUrl);
+                        svgImage.setAttribute('href', customIconUrl || iconUrl);
+
+                        if (customIconUrl) {
+                            // Fall back to the built-in icon if the custom image can't be loaded
+                            // (wrong address, or the page's content security policy blocks it).
+                            svgImage.addEventListener('error', function () {
+                                svgImage.setAttribute('href', iconUrl);
+                            }, { once: true });
+                        }
                         svgImage.setAttribute('width', '48');
                         svgImage.setAttribute('height', '48');
                         svg.appendChild(svgImage);
