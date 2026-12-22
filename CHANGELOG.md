@@ -2,11 +2,33 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## 3.3.0
 
 ### Added
 
-- Add Orpheus integration that injects a Lidarr icon on artist and album pages, searching for the artist name or for the artist and album title.
+- Add Orpheus integration that injects a Lidarr icon on artist and album pages, searching for the artist name or for the artist and album title - ([PR#368](https://github.com/trossr32/sonarr-radarr-lidarr-autosearch-browser-extension/pull/368)). Thanks to [patrickclery](https://github.com/patrickclery).
+- Add Radarr and Sonarr icons to individual IPTorrents torrent pages, picking the app from the torrent's category and searching movies by IMDb id - ([PR#367](https://github.com/trossr32/sonarr-radarr-lidarr-autosearch-browser-extension/pull/367)). Thanks to [patrickclery](https://github.com/patrickclery).
+- Add an optional custom icon URL for each instance (Settings → Show advanced → Icon palette), so instances of the same type, such as a separate 4K Radarr, can be told apart. The built-in icon is used if the image can't be loaded - ([#355](https://github.com/trossr32/sonarr-radarr-lidarr-autosearch-browser-extension/issues/355)).
+- Add an optional shortcut key for the *Search Servarr* context menu entry (Context menu tab), for when the default letter clashes with another entry in the browser's menu - ([#361](https://github.com/trossr32/sonarr-radarr-lidarr-autosearch-browser-extension/issues/361)).
+
+### Changed
+
+- Search links now pass the search term in the query string (`/add/new?term=fringe`) rather than as a path segment (`/add/new/fringe`). Every v3 and later Servarr app reads it natively, so the term no longer has to be typed into the search box, and titles containing dots are searched for exactly as written. Saved settings using the old default paths are upgraded automatically, and old path-style URLs (bookmarks, custom search engines) opened on a configured instance are forwarded to the new form.
+- The API connection test now reports why it failed (rejected API key, no API at the address, not a Servarr instance) instead of a JSON parsing error.
+- Lidarr and Readarr version detection no longer has an upper version limit, so a future major version won't fail the connection test.
+- Unit tests now run against the extension's real code rather than copies of it.
+
+### Fixed
+
+- Fixed searches opening Sonarr v5's "page not found" page. Sonarr v5 only serves the exact add page, so the path-style search URL no longer worked - ([#354](https://github.com/trossr32/sonarr-radarr-lidarr-autosearch-browser-extension/issues/354)), ([#356](https://github.com/trossr32/sonarr-radarr-lidarr-autosearch-browser-extension/issues/356)).
+- Fixed the API connection test failing with "Unexpected end of JSON input" on Radarr v7 (and any future Sonarr or Radarr major version) - ([PR#363](https://github.com/trossr32/sonarr-radarr-lidarr-autosearch-browser-extension/pull/363)). Thanks to [manonstreet](https://github.com/manonstreet).
+- Fixed the Trakt integration for the redesigned app.trakt.tv, including the discover listings - ([PR#351](https://github.com/trossr32/sonarr-radarr-lidarr-autosearch-browser-extension/pull/351)). Thanks to [scottreed](https://github.com/scottreed).
+- Fixed titles containing dots (e.g. "S.W.A.T.") producing a 404 on instances that still use a path-style search URL - ([PR#352](https://github.com/trossr32/sonarr-radarr-lidarr-autosearch-browser-extension/pull/352)). Thanks to [vBm](https://github.com/vBm).
+- Fixed Simkl showing no icons on its mobile layout - ([#350](https://github.com/trossr32/sonarr-radarr-lidarr-autosearch-browser-extension/issues/350)).
+- Fixed Metacritic showing no icons after its latest page redesign.
+- Fixed SensCritique showing a second icon in the footer's app promotion heading.
+- Fixed integration warnings being matched to integrations by list position rather than by id, which could show a warning against the wrong site.
+- The IMDb integration tests now run against stubbed pages, because IMDb refuses automated browsers - ([#349](https://github.com/trossr32/sonarr-radarr-lidarr-autosearch-browser-extension/issues/349)).
 
 ## 3.2.0
 
