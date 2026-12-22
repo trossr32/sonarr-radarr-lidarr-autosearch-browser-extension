@@ -3,10 +3,14 @@
 
     var Def  = window.__servarrEngines.helpers.DefaultEngine;
 
-    // Title now lives in the hero heading, e.g. <h1 class="hero-title__text">The Dark Knight</h1>
-    // (Metacritic 2024+ redesign: the old og:title carried " Reviews - Metacritic" noise.)
+    // The title lives in the hero heading. Metacritic has restyled this twice: the 2024 redesign wrapped it in a
+    // BEM "product-hero__title" div, and the late-2026 Tailwind rebuild dropped the class names entirely, leaving
+    // <div data-testid="hero-title"><h1>The Dark Knight</h1></div>. Both are matched so either markup works.
+    // (The og:title can't be used: it carries " Reviews - Metacritic" noise.)
+    var HERO_TITLE_SELECTOR = '[data-testid="hero-title"] h1, div[class*="product-hero__title"] h1';
+
     function heroTitle(el, doc){
-        var h = (el && el.textContent) ? el : (doc.querySelector('div[class*="product-hero__title"] h1') || doc.querySelector('h1'));
+        var h = (el && el.textContent) ? el : (doc.querySelector(HERO_TITLE_SELECTOR) || doc.querySelector('h1'));
         return (h && h.textContent || '').trim();
     }
 
@@ -16,8 +20,7 @@
         // Only run on the tv/movie detail pages (skip game/music etc.)
         urlIncludes: ['metacritic.com/tv/', 'metacritic.com/movie/'],
         deferMs: 500,
-        // Redesign renamed the title wrapper from "productHero_title" to BEM "product-hero__title".
-        containerSelector: 'div[class*="product-hero__title"] h1',
+        containerSelector: HERO_TITLE_SELECTOR,
         insertWhere: 'prepend',
         iconStyle: 'width: 32px; margin: 0px 10px 0 0;',
         // meta[name="adtags"] and og:type no longer exist, so route off the URL path.
@@ -49,7 +52,7 @@
                 clearInterval(__mcTimer);
                 return;
             }
-            if (document.querySelector('div[class*="product-hero__title"] h1') &&
+            if (document.querySelector(HERO_TITLE_SELECTOR) &&
                 typeof window.runEngines === 'function') {
                 window.runEngines();
             }

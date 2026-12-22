@@ -157,11 +157,28 @@ function addCustomIconMarkup(injectedIconConfig, site, linkHref) {
     // Append one clickable icon for this specific site instance if not already present
     if (!$row.find(`.servarr-ext_anchor-${site.id}`).length) {
         const iconUrl = getIconAsDataUri(site.icon.type, site.icon.fg, site.icon.bg);
+        const customIconUrl = sanitizeCustomIconUrl(site.icon.customUrl);
         const $a = $(`<a href="${linkHref}" target="_blank" rel="noopener" class="servarr-ext_anchor-${site.id}" data-servarr-icon="true" title="Search ${site.name}"></a>`);
-        $a.append(
-            $(`<div class="servarr-ext_icon-image" style="background-image:url('${iconUrl}')"></div>`)
-        );
+        const $icon = $(`<div class="servarr-ext_icon-image" style="background-image:url('${iconUrl}')"></div>`);
+
+        $a.append($icon);
         $row.append($a);
+
+        if (customIconUrl) {
+            // Show the built-in icon until the custom image has loaded, so a wrong address (or a page whose
+            // content security policy blocks the image) still leaves a working icon.
+            const probe = new Image();
+
+            probe.onload = function () {
+                $icon.css({
+                    backgroundImage: `url('${customIconUrl}')`,
+                    backgroundSize: 'contain',
+                    backgroundPosition: 'center'
+                });
+            };
+
+            probe.src = customIconUrl;
+        }
     }
 }
 
@@ -181,9 +198,12 @@ async function runServarrSearchInjection() {
 
         log(['settings.sites: ', settings.sites]);
 
+        // several instances can share a domain; only redirect once
+        let redirected = false;
+
         $.each(settings.sites, function (i, site) {
             try {
-                if (!site || !site.enabled || !site.domain || !site.searchPath || !site.searchInputSelector) return;
+                if (!site || !site.enabled || !site.domain || !site.searchPath) return;
 
                 // Remove basic-auth creds from domain (https://user:pass@host -> https://host)
                 const domain = (site.domain || '').replace(/^(https?:\/\/)(.+):(.+)@/, '$1');
@@ -192,6 +212,26 @@ async function runServarrSearchInjection() {
                 if (!domain || window.location.href.indexOf(domain) === -1) return;
 
                 log(['servarr site match found: ', site]);
+
+                // Query-style search paths (e.g. /add/new?term=) are read by the Servarr UI itself, so there is nothing
+                // to type into the search input. The only job left is to forward the old path-style form of the URL
+                // (e.g. /add/new/fringe), which newer UIs such as Sonarr v5 answer with a "page not found".
+                if (isQueryStyleSearchPath(site.searchPath)) {
+                    const redirectUrl = getQueryStyleRedirectUrl(window.location.href, site.searchPath);
+
+                    if (redirectUrl && !redirected) {
+                        redirected = true;
+
+                        log(`Redirecting path-style search URL to ${redirectUrl}`);
+
+                        window.location.replace(redirectUrl);
+                    }
+
+                    return;
+                }
+
+                // Path-style search paths (legacy UIs) need the term typing into the search input
+                if (!site.searchInputSelector) return;
 
                 // Must be on the site’s search path
                 if (window.location.href.indexOf(site.searchPath) === -1) return;
@@ -380,9 +420,7 @@ async function runEngines() {
                     const perSiteAttr = `data-servarr-ext-${site.id}-completed`;
                     if (el.getAttribute && el.getAttribute(perSiteAttr)) return;
 
-                    const base = (site.domain || '').replace(/\/$/, '');
-                    const path = (site.searchPath || '');
-                    const link = base + path + encodeURIComponent(term).replace(/%3A/g, ':');
+                    const link = buildServarrSearchUrl(site, term);
 
                     try {
                         // custom floating/anchored vs inline

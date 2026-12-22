@@ -8,7 +8,7 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "@playwright/test": "^1.60.0",
-    "@types/node": "^24.12.4"
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12"
   }
 }

@@ -4,12 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Servarr Auto Search — Sonarr, Radarr, Lidarr &amp; Readarr browser extension</title>
-    <meta name="description" content="A free, open-source browser extension that sends any show, film, album or book straight to your Sonarr, Radarr, Lidarr or Readarr instance — from IMDb, TMDb, Trakt and 17 more sites, the context menu, or a URL.">
+    <meta name="description" content="A free, open-source browser extension that sends any show, film, album or book straight to your Sonarr, Radarr, Lidarr or Readarr instance — from IMDb, TMDb, Trakt and 18 more sites, the context menu, or a URL.">
     <link rel="canonical" href="https://arrsearch.app/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Servarr Auto Search">
     <meta property="og:title" content="Servarr Auto Search — point your *arrs at anything">
-    <meta property="og:description" content="Free, open-source browser extension for Sonarr, Radarr, Lidarr and Readarr. One-click search from IMDb, TMDb, Trakt and 17 more sites.">
+    <meta property="og:description" content="Free, open-source browser extension for Sonarr, Radarr, Lidarr and Readarr. One-click search from IMDb, TMDb, Trakt and 18 more sites.">
     <meta property="og:url" content="https://arrsearch.app/">
     <meta property="og:image" content="https://arrsearch.app/assets/img/og-image.png">
     <meta name="twitter:card" content="summary_large_image">
@@ -98,12 +98,12 @@
             <div class="container">
                 <p class="kicker">The URL trick</p>
                 <h2>Type a title onto the end of your search URL. Done.</h2>
-                <p class="section-lead">Append anything to your Servarr <code>/add/new</code> page and the extension fills the search box and fires the search for you — perfect for bookmarklets, launchers and muscle memory.</p>
+                <p class="section-lead">Append anything to your Servarr <code>/add/new</code> page and the extension turns it into a search for you — perfect for bookmarklets, launchers and muscle memory.</p>
                 <div class="terminal reveal" role="img" aria-label="Example: opening http://sonarr:8989/add/new/severance automatically searches Sonarr for severance">
                     <div class="terminal-bar"><i></i><i></i><i></i><span>sonarr — add new series</span></div>
                     <div class="terminal-body">
                         <div><span class="dim">$ open </span><span class="type-line">http://sonarr:8989<span class="path">/add/new/severance</span></span><span class="cursor"></span></div>
-                        <div><span class="dim">→ search field populated · search triggered · showing results for</span> "severance"</div>
+                        <div><span class="dim">→ search term handed to Sonarr · search triggered · showing results for</span> "severance"</div>
                     </div>
                 </div>
             </div>
@@ -120,7 +120,7 @@
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                         </div>
                         <h3>Site search icons</h3>
-                        <p>On IMDb, TMDb, Trakt, Letterboxd, MusicBrainz and 15 more sites, the extension injects a Servarr icon next to the title. One click opens the right app with the right search — often by exact ID.</p>
+                        <p>On IMDb, TMDb, Trakt, Letterboxd, MusicBrainz and 16 more sites, the extension injects a Servarr icon next to the title. One click opens the right app with the right search — often by exact ID.</p>
                     </div>
                     <div class="card reveal">
                         <div class="card-icon">
@@ -160,7 +160,7 @@
         <section class="section section-alt">
             <div class="container">
                 <p class="kicker">On your radar</p>
-                <h2>20 sites, wired straight to your library.</h2>
+                <h2>21 sites, wired straight to your library.</h2>
                 <p class="section-lead">Each integration can be toggled individually in the options page. Spotted a site we should support? <a href="developers.html">Integrations are community-built</a> — add yours.</p>
                 <div class="logo-wall">
                     <a class="logo-chip" href="integrations.html#imdb"><img src="assets/integrations/imdb.png" alt="" loading="lazy">IMDb</a>
@@ -183,6 +183,7 @@
                     <a class="logo-chip" href="integrations.html#myanimelist"><img src="assets/integrations/myanimelist.png" alt="" loading="lazy">MyAnimeList</a>
                     <a class="logo-chip" href="integrations.html#rateyourmusic"><img src="assets/integrations/rateyourmusic.jpg" alt="" loading="lazy">Rate Your Music</a>
                     <a class="logo-chip" href="integrations.html#wikipedia"><img src="assets/integrations/wikipedia.svg" alt="" loading="lazy">Wikipedia</a>
+                    <a class="logo-chip" href="integrations.html#orpheus"><img src="assets/integrations/orpheus.png" alt="" loading="lazy">Orpheus</a>
                 </div>
             </div>
         </section>
@@ -207,7 +208,7 @@
                     <div class="app-card app-lidarr reveal">
                         <h3>Lidarr</h3>
                         <span class="app-kind">Music</span>
-                        <p>MusicBrainz, last.fm and Rate Your Music feed your album collection directly.</p>
+                        <p>MusicBrainz, last.fm, Rate Your Music and Orpheus feed your album collection directly.</p>
                     </div>
                     <div class="app-card app-readarr reveal">
                         <h3>Readarr</h3>
@@ -245,7 +246,7 @@
                     <div class="stat-group reveal">
                         <h3>Edge Add-ons</h3>
                         <div class="badges">
-                            <img src="https://img.shields.io/badge/version-v3.2.0-007e49?style=flat-square&labelColor=1b2b23" alt="Edge Add-ons version" height="20" loading="lazy">
+                            <img src="https://img.shields.io/badge/version-v3.3.0-007e49?style=flat-square&labelColor=1b2b23" alt="Edge Add-ons version" height="20" loading="lazy">
                             <img src="https://img.shields.io/badge/users-707-007e49?style=flat-square&labelColor=1b2b23" alt="Edge Add-ons users" height="20" loading="lazy">
                         </div>
                         <a class="store-link" href="https://microsoftedge.microsoft.com/addons/detail/sonarrradarrlidarr-auto/aclgfcjonnhgdkinhmmafdbkpegfcnal" rel="noopener">Open in Edge Add-ons →</a>
@@ -278,6 +279,9 @@
                     <a href="https://github.com/Xeldarflo" rel="noopener"><img src="https://avatars.githubusercontent.com/Xeldarflo?s=128&v=4" alt="Xeldarflo" title="Xeldarflo" loading="lazy" referrerpolicy="no-referrer"></a>
                     <a href="https://github.com/bambinofresco" rel="noopener"><img src="https://avatars.githubusercontent.com/bambinofresco?s=128&v=4" alt="bambinofresco" title="bambinofresco" loading="lazy" referrerpolicy="no-referrer"></a>
                     <a href="https://github.com/vBm" rel="noopener"><img src="https://avatars.githubusercontent.com/vBm?s=128&v=4" alt="vBm" title="vBm" loading="lazy" referrerpolicy="no-referrer"></a>
+                    <a href="https://github.com/scottreed" rel="noopener"><img src="https://avatars.githubusercontent.com/scottreed?s=128&v=4" alt="scottreed" title="scottreed" loading="lazy" referrerpolicy="no-referrer"></a>
+                    <a href="https://github.com/manonstreet" rel="noopener"><img src="https://avatars.githubusercontent.com/manonstreet?s=128&v=4" alt="manonstreet" title="manonstreet" loading="lazy" referrerpolicy="no-referrer"></a>
+                    <a href="https://github.com/patrickclery" rel="noopener"><img src="https://avatars.githubusercontent.com/patrickclery?s=128&v=4" alt="patrickclery" title="patrickclery" loading="lazy" referrerpolicy="no-referrer"></a>
                 </div>
             </div>
         </section>
@@ -348,7 +352,7 @@
             </div>
             <div class="footer-bottom">
                 <span>Also answers to <a href="https://servarrsearch.app">servarrsearch.app</a> · Not affiliated with the Servarr projects.</span>
-                <span class="version" data-version>v3.2.0</span>
+                <span class="version" data-version>v3.3.0</span>
             </div>
         </div>
     </footer>

@@ -87,9 +87,9 @@
                 <h2 id="1-summary">Summary</h2>
                 <p>This extension streamlines searching across user-hosted <em>Servarr</em> applications (Sonarr, Radarr, Lidarr, Readarr) by:</p>
                 <ul>
-                    <li>Auto-prefilling Servarr search pages when a user navigates to a URL containing <code>/add/new/&lt;term&gt;</code> (or similar).</li>
+                    <li>Auto-searching Servarr when a user navigates to a URL containing <code>/add/new/&lt;term&gt;</code> (or similar): the term is forwarded to the app's own <code>?term=</code> search address, or typed into the search field on legacy Servarr versions.</li>
                     <li>Adding context menu items to search selected text directly in any configured Servarr instance.</li>
-                    <li>Injecting small Servarr search icons/links into supported third-party media sites (IMDb, TMDb, TVDb, Trakt, TVmaze, MusicBrainz, Letterboxd, TV Calendar, Rotten Tomatoes, Metacritic, Simkl, IPTorrents, Last.fm, Allociné, SensCritique, Betaseries, Prime Video, Rate Your Music, MyAnimeList, Wikipedia — see the <a href="integrations.html">integrations gallery</a>).</li>
+                    <li>Injecting small Servarr search icons/links into supported third-party media sites (IMDb, TMDb, TVDb, Trakt, TVmaze, MusicBrainz, Letterboxd, TV Calendar, Rotten Tomatoes, Metacritic, Simkl, IPTorrents, Last.fm, Allociné, SensCritique, Betaseries, Prime Video, Rate Your Music, MyAnimeList, Wikipedia, Orpheus — see the <a href="integrations.html">integrations gallery</a>).</li>
                     <li>Providing an options UI where users configure base URLs + API keys (optional) for automatic advanced selector configuration.</li>
                     <li>Backup &amp; restore of user settings via a dedicated options tab: exports a JSON file using a schema-versioned envelope; imports either the new envelope or legacy plain JSON with validation; supports merge or replace modes and a preview-changes diff.</li>
                 </ul>
@@ -151,7 +151,8 @@ grunt release</code></pre>
     "*://*.myanimelist.net/*", "*://*.primevideo.com/*", "*://*.rateyourmusic.com/*",
     "*://*.rottentomatoes.com/*", "*://*.senscritique.com/*", "*://*.simkl.com/*",
     "*://*.themoviedb.org/*", "*://*.thetvdb.com/*", "*://*.trakt.tv/*",
-    "*://*.pogdesign.co.uk/*", "*://*.tvmaze.com/*", "*://*.wikipedia.org/*"
+    "*://*.pogdesign.co.uk/*", "*://*.tvmaze.com/*", "*://*.wikipedia.org/*",
+    "*://*.orpheus.network/*"
 ],
 "optional_host_permissions": ["&lt;all_urls&gt;"]</code></pre>
                 <div class="table-wrap">
@@ -193,7 +194,7 @@ grunt release</code></pre>
                         <tbody>
                             <tr><td>Storage scope</td><td><code>browser.storage.sync</code> / <code>local</code> (standard WebExtension) for configuration only.</td></tr>
                             <tr><td>Personal data</td><td>None collected or transmitted externally.</td></tr>
-                            <tr><td>Network calls</td><td>Only to user Servarr instances (optional) when an API key is present — to detect version for auto configuration.</td></tr>
+                            <tr><td>Network calls</td><td>Only to user Servarr instances (optional) when an API key is present — to detect version for auto configuration. If the user sets an optional custom icon URL for an instance, that image is loaded from the address they entered wherever the icon is shown; nothing is loaded unless they set one.</td></tr>
                             <tr><td>Telemetry / tracking / ads</td><td>None.</td></tr>
                             <tr><td>Backup/restore</td><td>Export produces a local JSON download only; import reads a local JSON file chosen by the user. No data is transmitted externally.</td></tr>
                             <tr><td>Firefox data consent</td><td><code>browser_specific_settings.gecko.data_collection_permissions</code> is declared as <code>required: ["none"]</code>, formally stating that no data is collected (Firefox built-in data consent).</td></tr>
@@ -235,11 +236,12 @@ npm run firefox</code></pre>
                     <table>
                         <thead><tr><th>Feature</th><th>Steps</th></tr></thead>
                         <tbody>
-                            <tr><td>Auto-search injection</td><td>Navigate to a configured Sonarr/Radarr URL, append <code>/add/new/&lt;term&gt;</code> → search field prefilled &amp; results loaded.</td></tr>
-                            <tr><td>Context menu search</td><td>Select text on any page → right-click → choose a Servarr target → new tab opens to the correct add/new path.</td></tr>
+                            <tr><td>Auto-search injection</td><td>Navigate to a configured Sonarr/Radarr URL, append <code>/add/new/&lt;term&gt;</code> → the address is forwarded to <code>/add/new?term=&lt;term&gt;</code> &amp; results load.</td></tr>
+                            <tr><td>Context menu search</td><td>Select text on any page → right-click → choose a Servarr target → new tab opens the instance's search address (<code>/add/new?term=&lt;term&gt;</code>). An optional shortcut key for the menu entry can be set on the Context menu tab.</td></tr>
                             <tr><td>Integration icons</td><td>Visit (e.g.) <code>https://www.imdb.com/title/tt0944947/</code> → Servarr icon(s) should inject near the title region (depends on site layout).</td></tr>
                             <tr><td>Enable/disable toggle</td><td>Popup → toggle → integration icons &amp; auto-search cease when disabled.</td></tr>
                             <tr><td>Advanced auto-detect</td><td>In options: set base URL + API key for (e.g.) Sonarr → advanced selectors auto-populate; test by removing the key and toggling detection off/on.</td></tr>
+                            <tr><td>Custom icon URL (optional)</td><td>In options: Settings → Show advanced → enter an image address for an instance → that instance's icon uses the image; an address that can't be loaded falls back to the built-in icon.</td></tr>
                             <tr><td>Custom icon (if enabled)</td><td>In options, navigate to the custom icon tab; enable &amp; adjust position/colour; verify the preview updates.</td></tr>
                         </tbody>
                     </table>
@@ -265,7 +267,7 @@ npm run firefox</code></pre>
                             <tr><td>Remote script injection</td><td>None (all scripts packaged locally).</td></tr>
                             <tr><td><code>eval</code> / dynamic function</td><td>Not used.</td></tr>
                             <tr><td>Dangerous DOM APIs</td><td>Only standard element creation &amp; attribute manipulation; no unsanitised HTML injection from external sources.</td></tr>
-                            <tr><td>External network endpoints</td><td>Only user-configured Servarr base URLs when an API key is present (GET/POST for version test).</td></tr>
+                            <tr><td>External network endpoints</td><td>Only user-configured Servarr base URLs when an API key is present (GET/POST for version test), plus an optional user-entered custom icon image (absolute <code>http(s)</code> address only, validated and length-limited, used purely as an image source).</td></tr>
                             <tr><td>Permission minimisation</td><td>Core set only; <code>&lt;all_urls&gt;</code> justified for unknown self-hosted domains &amp; a consistent injection model.</td></tr>
                             <tr><td>CSP</td><td>Uses default WebExtension CSP; no inline JS reliance beyond standard HTML event-free patterns.</td></tr>
                         </tbody>
@@ -312,8 +314,8 @@ npm test</code></pre>
                 <ol>
                     <li>User navigates to an add/new URL carrying trailing search text.</li>
                     <li>Content script checks the path &amp; extracts the trailing segment.</li>
-                    <li>Waits for the search input (configurable selectors) up to a timeout.</li>
-                    <li>Sets the value and dispatches an input event.</li>
+                    <li>Current Servarr versions (search path ending <code>?term=</code>): replaces the address with the app's own <code>?term=&lt;term&gt;</code> search URL, and the app runs the search.</li>
+                    <li>Legacy versions (path-style search path): waits for the search input (configurable selectors) up to a timeout, sets the value and dispatches an input event.</li>
                 </ol>
 
                 <h2 id="13-known-limitations--edge-cases">Known limitations / edge cases</h2>
@@ -388,7 +390,7 @@ npm test</code></pre>
             </div>
             <div class="footer-bottom">
                 <span>Also answers to <a href="https://servarrsearch.app">servarrsearch.app</a> · Not affiliated with the Servarr projects.</span>
-                <span class="version" data-version>v3.2.0</span>
+                <span class="version" data-version>v3.3.0</span>
             </div>
         </div>
     </footer>

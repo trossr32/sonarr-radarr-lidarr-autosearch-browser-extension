@@ -38,25 +38,25 @@ export async function waitForServarrIcon(
 }
 
 /**
- * Get the expected Sonarr URL for a given add new path query
+ * Get the expected Sonarr URL for a given (already encoded) search term
  * @param query 
  * @returns expected Sonarr URL
  */
-export const getExpectedSonarrUrl = (query: string): string => `http://my.sonarr-url.domain:8989/add/new/${query}`;
+export const getExpectedSonarrUrl = (query: string): string => `http://my.sonarr-url.domain:8989/add/new?term=${query}`;
 
 /**
- * Get the expected Radarr URL for a given add new path query
+ * Get the expected Radarr URL for a given (already encoded) search term
  * @param query
  * @returns expected Radarr URL
  */
-export const getExpectedRadarrUrl = (query: string): string => `http://my.radarr-url.domain:7878/add/new/${query}`;
+export const getExpectedRadarrUrl = (query: string): string => `http://my.radarr-url.domain:7878/add/new?term=${query}`;
 
 /**
- * Get the expected Lidarr URL for a given search query
+ * Get the expected Lidarr URL for a given (already encoded) search term
  * @param query
  * @returns expected Lidarr URL
  */
-export const getExpectedLidarrUrl = (query: string): string => `http://my.lidarr-url.domain:8686/add/search/${query}`;
+export const getExpectedLidarrUrl = (query: string): string => `http://my.lidarr-url.domain:8686/add/search?term=${query}`;
 
 /**
  * If Trakt's cookie overlay is present, accept it and reload the page.
@@ -111,4 +111,37 @@ export async function hardReload(page: Page): Promise<void> {
     const u = new URL(page.url());
     u.searchParams.set('__bust', Date.now().toString());
     await page.goto(u.toString(), { waitUntil: 'networkidle' });
+}
+/**
+ * Emulate a mobile device (viewport, touch and user agent) for the given page.
+ * Sites like Simkl serve a completely different DOM to mobile user agents, so
+ * device emulation is the only way to exercise those layouts. The extension is
+ * loaded into a persistent context (which has no per-test device support), so
+ * this is applied over CDP instead of Playwright's `devices` presets.
+ * Call before navigating to the page under test.
+ * @param page Playwright Page to emulate on
+ */
+export async function emulateMobile(page: Page): Promise<void> {
+	const userAgent = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+	const client = await page.context().newCDPSession(page);
+
+	await client.send('Emulation.setUserAgentOverride', {
+		userAgent,
+		userAgentMetadata: {
+			platform: 'Android',
+			platformVersion: '14',
+			architecture: '',
+			model: 'Pixel 8',
+			mobile: true,
+			brands: [{ brand: 'Chromium', version: '131' }],
+			fullVersionList: [{ brand: 'Chromium', version: '131.0.0.0' }],
+		},
+	});
+	await client.send('Emulation.setDeviceMetricsOverride', {
+		width: 412,
+		height: 915,
+		deviceScaleFactor: 2.625,
+		mobile: true,
+	});
+	await client.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
 }

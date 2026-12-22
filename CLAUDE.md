@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this is
 
 A cross-browser extension (Chromium MV3 + Firefox MV2) for Servarr apps (Sonarr/Radarr/Lidarr/Readarr) that:
-1. Prefills the Servarr search page from a URL suffix (e.g. `http://host:8989/add/new/fringe` triggers a search for "fringe").
+1. Opens the Servarr search page for a term (`http://host:8989/add/new?term=fringe`), forwarding the older URL-suffix form (`/add/new/fringe`) to it, and typing the term into the search box on legacy (pre v3) instances.
 2. Adds context-menu entries to search selected text in a configured Servarr instance.
 3. Injects Servarr search icons/links into third-party media sites (IMDb, TMDb, TVDb, Trakt, etc.).
 
@@ -19,7 +19,7 @@ grunt debug           # jshint + build both browsers to dist/chromium and dist/f
 grunt release         # full build + store packaging (runs CreatePackage_Grunt.ps1 on Windows) -> Publish/
 grunt playwright      # build dist/ without jshint or packaging (prereq for Playwright tests)
 
-npm test              # Jest unit tests (tests/unit-tests/, playwright dir excluded)
+npm test              # Jest unit tests (tests/unit-tests/, playwright dir excluded); they load the real src scripts via tests/unit-tests/helpers/load-extension-scripts.js
 npx jest tests/unit-tests/servarr_search_url.test.js   # single unit test file
 
 npm run chromium      # web-ext run from dist/chromium (build first)
@@ -38,7 +38,7 @@ npx playwright test                                    # all specs
 npx playwright test site.integrations.tests/imdb.spec.ts   # single spec
 ```
 
-Specs suffixed `.spec.NORUN.ts` are intentionally disabled. Tests hit the real third-party sites in a persistent Chromium context (helpers in `tests/playwright/helpers.ts` handle hard reloads and Trakt cookie overlays), so failures can be site-side flakiness rather than regressions.
+Specs suffixed `.spec.NORUN.ts` are intentionally disabled. Tests hit the real third-party sites in a persistent Chromium context (helpers in `tests/playwright/helpers.ts` handle hard reloads and Trakt cookie overlays), so failures can be site-side flakiness rather than regressions. Sites that need a login or refuse automated browsers (IPTorrents, Orpheus, IMDb) are tested against stubbed pages served with `context.route` instead; never work around a site's bot detection.
 
 ## Architecture
 
@@ -51,8 +51,8 @@ Specs suffixed `.spec.NORUN.ts` are intentionally disabled. Tests hit the real t
 Grunt copies `src/` into each `dist/` target, excluding the other browser's eventPage. Any background/manifest change usually needs applying to both sides (MV2/MV3 parity); Chrome uses callback APIs, Firefox promise-based — compatibility wrappers are common in permissions/runtime code.
 
 **Core modules:**
-- `src/content/js/core.js` — default settings schema, `getSettings`/`setSettings` over `browser.storage.sync` (key: `sonarrRadarrLidarrAutosearchSettings`), Servarr API probing that autopopulates search paths/selectors by instance version, shared `log()`. Settings migration is additive-on-read: missing properties are defaulted at read time, never via a migration framework. Also contains a `browser` shim so content code can run in non-extension contexts (Playwright).
-- `src/content/js/content_script.js` — `runServarrSearchInjection` (prefill search on Servarr pages, with wait/retry for the input element) and `runEngines` (icon injection on integration sites), plus SPA URL-change polling for client-routed sites.
+- `src/content/js/core.js` — default settings schema, `getSettings`/`setSettings` over `browser.storage.sync` (key: `sonarrRadarrLidarrAutosearchSettings`), Servarr API probing that autopopulates search paths/selectors by instance version, `buildServarrSearchUrl` (the one place search links are built, for the content script and both backgrounds), shared `log()`. Search paths ending `?term=` are "query-style" (the Servarr UI reads the term itself; the default for all v3+ apps and the only form Sonarr v5 routes); anything else is legacy "path-style" and needs the search input selector. Settings migration is additive-on-read: missing properties are defaulted at read time, never via a migration framework. Also contains a `browser` shim so content code can run in non-extension contexts (Playwright).
+- `src/content/js/content_script.js` — `runServarrSearchInjection` (on Servarr pages: forward path-style URLs to the query-style form, or for legacy path-style instances prefill the search input with wait/retry) and `runEngines` (icon injection on integration sites), plus SPA URL-change polling for client-routed sites.
 - `src/content/engines/default.js` — the `DefaultEngine(config)` factory: declarative per-site config (`urlIncludes`, `containerSelector`, `getSearch`, optional `resolveSiteType`, `deferMs`, `spa`) producing candidate discovery + icon insertion. Engines register by pushing onto `window.__servarrEngines.list` (reset by `engines/index.js` on each injection to prevent duplicates). Custom `match` functions receive `(document, url)`.
 - `src/content/js/options-*.js` — one file per options tab (settings, integrations, custom icons, context menu, debug, backup/restore, permissions).
 
@@ -81,6 +81,9 @@ After contributor PRs are merged into `staging`, the standard release prep is do
 
 **Contributors** (for first-time contributors):
 - `README.md` "Thanks" section — append an avatar anchor following the existing `<a href='https://github.com/<user>' ...><picture><img src="https://avatars.githubusercontent.com/<user>?s=64&v=4" ...></picture></a>` pattern.
+- `src/options.html` Support tab "Acknowledgements" card — append the same avatar anchor (same pattern, with the `class="w-8 h-8 rounded-full"` image used there).
+- `docs/index.html` "Contributors" section — append an avatar link to the `<div class="avatars">` list (`?s=128` image).
+- All three lists must name the same people in the same order; compare them before finishing.
 - Contributor credit also goes in the CHANGELOG bullet (see above).
 
 The wiki holds no version, changelog, or contributor content. `wiki/` is a gitignored local checkout of the GitHub wiki repo (`https://github.com/trossr32/sonarr-radarr-lidarr-autosearch-browser-extension.wiki.git`) — it has its own git history; commit and push wiki edits there directly (wikis have no PR flow). If `wiki/` is missing, clone that URL into it.

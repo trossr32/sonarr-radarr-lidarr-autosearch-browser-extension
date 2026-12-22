@@ -22,6 +22,7 @@
  * @property {InjectedIconConfig} injectedIconConfig - injected icon type and position configuration
  * @property {bool} enabled - is enabled
  * @property {bool} contextMenu - whether to show context menu
+ * @property {string} contextMenuAccessKey - keyboard access key for the top level context menu entry (empty for the browser default)
  * @property {bool} debug - log to console
  * @property {int} searchInputWaitForMs - jQuery selector for the search input on the search page
  * @property {int} searchInputMaxAttempts - text that is shown for this site's entry in the context menu
@@ -48,6 +49,7 @@
  * @property {string} type - (sonarr / radarr / lidarr / readarr)
  * @property {string} fg - foreground colour
  * @property {string} bg - background colour
+ * @property {string} [customUrl] - optional http(s) URL of an image to show instead of the built-in icon
  */
 
 /**
@@ -155,7 +157,7 @@ let sessionId,
                 name: 'Sonarr',
                 domain: 'http://my.sonarr-url.domain:8989',
                 enabled: true,
-                searchPath: '/add/new/',
+                searchPath: '/add/new?term=',
                 searchInputSelector: 'input[name="seriesLookup"]',
                 menuText: 'Search Sonarr for tv',
                 apiKey: '',
@@ -171,7 +173,7 @@ let sessionId,
                 name: 'Radarr',
                 domain: 'http://my.radarr-url.domain:7878',
                 enabled: true,
-                searchPath: '/add/new/',
+                searchPath: '/add/new?term=',
                 searchInputSelector: 'input[name="movieLookup"]',
                 menuText: 'Search Radarr for movie',
                 apiKey: '',
@@ -187,7 +189,7 @@ let sessionId,
                 name: 'Lidarr',
                 domain: 'http://my.lidarr-url.domain:8686',
                 enabled: true,
-                searchPath: '/add/search/',
+                searchPath: '/add/search?term=',
                 searchInputSelector: 'input[name="searchBox"]',
                 menuText: 'Search Lidarr',
                 apiKey: '',
@@ -203,7 +205,7 @@ let sessionId,
                 name: 'Readarr (ebook)',
                 domain: 'http://my.readarr-ebook-url.domain:8787',
                 enabled: false,
-                searchPath: '/add/search/',
+                searchPath: '/add/search?term=',
                 searchInputSelector: 'input[name="searchBox"]',
                 menuText: 'Search Readarr (ebook)',
                 apiKey: '',
@@ -219,7 +221,7 @@ let sessionId,
                 name: 'Readarr (audiobook)',
                 domain: 'http://my.readarr-audiobook-url.domain:8788',
                 enabled: false,
-                searchPath: '/add/search/',
+                searchPath: '/add/search?term=',
                 searchInputSelector: 'input[name="searchBox"]',
                 menuText: 'Search Readarr (audiobook)',
                 apiKey: '',
@@ -356,6 +358,13 @@ let sessionId,
                 name: 'Wikipedia',
                 image: 'wikipedia.svg',
                 enabled: true
+            },
+            {
+                id: 'orpheus',
+                name: 'Orpheus',
+                image: 'orpheus.png',
+                enabled: true,
+                warning: 'Orpheus requires an account to be viewed. The developer does not maintain an active account. This integration is entirely community supported.'
             }
             // {
             //     id: 'nextepisode',
@@ -376,6 +385,7 @@ let sessionId,
         config: {
             enabled: true,
             contextMenu: browser.contextMenus != null,
+            contextMenuAccessKey: '',
             debug: false,
             searchInputWaitForMs: 300,
             searchInputMaxAttempts: 20,
@@ -475,18 +485,23 @@ let sessionId,
             ]
         }
     ],
+    /* Search paths ending in '?term=' are "query-style": the Servarr UI reads the term itself, so nothing has to be typed
+     * into the search input. Every v3+ UI supports it, and Sonarr v5 supports nothing else (its router only matches the exact
+     * add page, so the old '/add/new/<term>' form is a 404 there). Only the legacy (pre v3) UIs still need a path-style URL
+     * plus a search input selector.
+     */
     versionConfig = [
         {
             id: 'sonarr',
             configs: [
                 {
-                    versionMatch: /^2/,
+                    versionMatch: /^2(\.|$)/,
                     searchPath: '/addseries/',
                     searchInputSelector: '.add-series-search .x-series-search'
                 },
                 {
-                    versionMatch: /^[3|4|5|6]/,
-                    searchPath: '/add/new/',
+                    versionMatch: /^([3-9]|\d{2,})(\.|$)/,
+                    searchPath: '/add/new?term=',
                     searchInputSelector: 'input[name="seriesLookup"]'
                 }
             ]
@@ -495,13 +510,13 @@ let sessionId,
             id: 'radarr',
             configs: [
                 {
-                    versionMatch: /^[0|2]/,
+                    versionMatch: /^[02](\.|$)/,
                     searchPath: '/addmovies/',
                     searchInputSelector: '.add-movies-search .x-movies-search'
                 },
                 {
-                    versionMatch: /^[3|4|5|6]/,
-                    searchPath: '/add/new/',
+                    versionMatch: /^([3-9]|\d{2,})(\.|$)/,
+                    searchPath: '/add/new?term=',
                     searchInputSelector: 'input[name="movieLookup"]'
                 }
             ]
@@ -510,8 +525,8 @@ let sessionId,
             id: 'lidarr',
             configs: [
                 {
-                    versionMatch: /^[0|1|2|3]/,
-                    searchPath: '/add/search/',
+                    versionMatch: /^\d+(\.|$)/,
+                    searchPath: '/add/search?term=',
                     searchInputSelector: 'input[name="searchBox"]'
                 }
             ]
@@ -520,8 +535,8 @@ let sessionId,
             id: 'readarr_ebook',
             configs: [
                 {
-                    versionMatch: /^[0|1]/,
-                    searchPath: '/add/search/',
+                    versionMatch: /^\d+(\.|$)/,
+                    searchPath: '/add/search?term=',
                     searchInputSelector: 'input[name="searchBox"]'
                 }
             ]
@@ -530,13 +545,20 @@ let sessionId,
             id: 'readarr_audiobook',
             configs: [
                 {
-                    versionMatch: /^[0|1]/,
-                    searchPath: '/add/search/',
+                    versionMatch: /^\d+(\.|$)/,
+                    searchPath: '/add/search?term=',
                     searchInputSelector: 'input[name="searchBox"]'
                 }
             ]
         }
-    ];
+    ],
+    /* Path-style search paths that used to be the defaults for the v3+ UIs, and their query-style replacements.
+     * Stored settings holding one of these are upgraded when read (see getSettings).
+     */
+    legacySearchPaths = {
+        '/add/new/': '/add/new?term=',
+        '/add/search/': '/add/search?term='
+    };
 
 /**
  * Logs to console if the debug flag is set. 
@@ -619,23 +641,26 @@ async function getSettings() {
         data.sonarrRadarrLidarrAutosearchSettings.injectedIconConfig = defaultSettings.injectedIconConfig;
     }
 
-    // check integrations array
+    // check integrations array, matching stored entries to the defaults by id (the stored order is not guaranteed to match)
+    const storedIntegrationsById = data.sonarrRadarrLidarrAutosearchSettings.integrations.reduce((acc, integration) => {
+        if (integration && integration.id) acc[integration.id] = integration;
+        return acc;
+    }, {});
+
     for (let i = 0; i < defaultSettings.integrations.length; i++) {
-        /* jshint ignore:start */
-        
-        // try to find the integration
-        if (data.sonarrRadarrLidarrAutosearchSettings.integrations.some(integration => integration.id === defaultSettings.integrations[i].id)) {
-            if (defaultSettings.integrations[i].hasOwnProperty('warning')) {
-                data.sonarrRadarrLidarrAutosearchSettings.integrations[i].warning = defaultSettings.integrations[i].warning;
+        const defaultIntegration = defaultSettings.integrations[i];
+        const storedIntegration = storedIntegrationsById[defaultIntegration.id];
+
+        if (storedIntegration) {
+            if (defaultIntegration.hasOwnProperty('warning')) {
+                storedIntegration.warning = defaultIntegration.warning;
             }
 
             continue;
         }
 
-        /* jshint ignore:end */
-
         // integration not found
-        data.sonarrRadarrLidarrAutosearchSettings.integrations.push(defaultSettings.integrations[i]);
+        data.sonarrRadarrLidarrAutosearchSettings.integrations.push(defaultIntegration);
     }
 
     // check sites array
@@ -669,6 +694,11 @@ async function getSettings() {
             data.sonarrRadarrLidarrAutosearchSettings.sites[i].autoPopAdvancedFromApi = true;
         }
 
+        // Upgrade the old path-style default search paths to their query-style equivalents (required by Sonarr v5)
+        if (legacySearchPaths.hasOwnProperty(data.sonarrRadarrLidarrAutosearchSettings.sites[i].searchPath)) {
+            data.sonarrRadarrLidarrAutosearchSettings.sites[i].searchPath = legacySearchPaths[data.sonarrRadarrLidarrAutosearchSettings.sites[i].searchPath];
+        }
+
         // New fields: type, name & icon
         if (!data.sonarrRadarrLidarrAutosearchSettings.sites[i].hasOwnProperty('type')) {
             // default legacy mapping: previous id is effectively the type
@@ -700,6 +730,11 @@ async function getSettings() {
     // check config contextMenu property
     if (!data.sonarrRadarrLidarrAutosearchSettings.config.hasOwnProperty('contextMenu')) {
         data.sonarrRadarrLidarrAutosearchSettings.config.contextMenu = defaultSettings.config.contextMenu;
+    }
+
+    // check config contextMenuAccessKey property
+    if (!data.sonarrRadarrLidarrAutosearchSettings.config.hasOwnProperty('contextMenuAccessKey')) {
+        data.sonarrRadarrLidarrAutosearchSettings.config.contextMenuAccessKey = defaultSettings.config.contextMenuAccessKey;
     }
 
     return data.sonarrRadarrLidarrAutosearchSettings;
@@ -762,10 +797,111 @@ async function resetSettings() {
  * @returns {VersionConfigItem}
  */
 let getVersionConfig = (siteType, version) =>
-    versionConfig
-        .find(v => v.id === siteType)
+    (versionConfig.find(v => v.id === siteType) || { configs: [] })
         .configs
             .find(c => c.versionMatch.test(version));
+
+/**
+ * Whether a search path is query-style (e.g. '/add/new?term='), meaning the Servarr UI reads the search term from the
+ * query string itself, rather than path-style (e.g. '/addseries/'), where the term is a path segment the extension has
+ * to type into the search input.
+ * @param {string} searchPath
+ * @returns {boolean}
+ */
+let isQueryStyleSearchPath = (searchPath) => (searchPath || '').indexOf('?') >= 0;
+
+/**
+ * Strips dots from a search term that is going to be used as a URL path segment. Servarr serves any path containing a dot
+ * as a static file, so '/add/new/S.W.A.T.' is a 404. Not needed (and not applied) for query-style search paths.
+ * @param {string} term
+ * @returns {string}
+ */
+let sanitizeSearchTerm = (term) => (term || '').replace(/\./g, '');
+
+/**
+ * Build the URL that opens a Servarr instance's add/search page for a search term.
+ * @param {SiteSetting} site
+ * @param {string} term - the raw (unencoded) search term
+ * @returns {string}
+ */
+let buildServarrSearchUrl = (site, term) => {
+    const base = ((site && site.domain) || '').replace(/\/$/, '');
+    const path = (site && site.searchPath) || '';
+    const cleaned = String(term == null ? '' : term).trim();
+    const safeTerm = isQueryStyleSearchPath(path) ? cleaned : sanitizeSearchTerm(cleaned);
+
+    return base + path + encodeURIComponent(safeTerm).replace(/%3A/g, ':');
+};
+
+/**
+ * For a query-style search path, work out whether a URL is the old path-style form of it (e.g. '/add/new/fringe' when the
+ * search path is '/add/new?term=') and if so return the query-style URL to use instead. Keeps old bookmarks, custom search
+ * engines and links working on UIs that no longer route the path-style form.
+ * @param {string} href - the current page URL
+ * @param {string} searchPath - the site's (query-style) search path
+ * @returns {string|null} the URL to redirect to, or null if the URL isn't a path-style search
+ */
+let getQueryStyleRedirectUrl = (href, searchPath) => {
+    if (!href || !isQueryStyleSearchPath(searchPath)) return null;
+
+    const pathPrefix = searchPath.replace(/\?.*$/, '').replace(/\/+$/, '') + '/';
+    const idx = href.indexOf(pathPrefix);
+
+    if (pathPrefix === '/' || idx === -1) return null;
+
+    // whatever follows the prefix, up to any query string or fragment, is the path-style term
+    const rawTerm = href.substring(idx + pathPrefix.length).split(/[?#]/)[0].replace(/\/+$/, '');
+
+    if (rawTerm === '' || rawTerm.indexOf('/') >= 0) return null;
+
+    let term = rawTerm;
+
+    try {
+        term = decodeURIComponent(rawTerm);
+    } catch (e) { /* malformed escape sequence, use as is */ }
+
+    if (term.trim() === '') return null;
+
+    return href.substring(0, idx) + searchPath + encodeURIComponent(term.trim()).replace(/%3A/g, ':');
+};
+
+/**
+ * Add a keyboard access key to a context menu title. Browsers treat the character after an ampersand as the item's access
+ * key, so the ampersand is placed before the first occurrence of the key in the title, or the key is appended in brackets
+ * when the title doesn't contain it. Literal ampersands are escaped.
+ * @param {string} title
+ * @param {string} accessKey - a single character, or empty to leave the browser default
+ * @returns {string}
+ */
+let applyMenuAccessKey = (title, accessKey) => {
+    const key = String(accessKey == null ? '' : accessKey).trim().charAt(0);
+
+    if (!key || key === '&') return title;
+
+    const escaped = String(title).replace(/&/g, '&&');
+    const idx = escaped.toLowerCase().indexOf(key.toLowerCase());
+
+    return idx >= 0 ? `${escaped.slice(0, idx)}&${escaped.slice(idx)}` : `${escaped} (&${key.toUpperCase()})`;
+};
+
+/**
+ * Describe a failed API response in a way that points at the likely cause
+ * @param {number} status - HTTP status code
+ * @returns {string}
+ */
+let describeApiHttpError = (status) => {
+    switch (status) {
+        case 401:
+        case 403:
+            return `the API key was rejected (HTTP ${status})`;
+
+        case 404:
+            return 'no Servarr API was found at this address (HTTP 404)';
+
+        default:
+            return `the instance responded with HTTP ${status}`;
+    }
+};
 
 /**
  * Build a URL to call an API
@@ -828,7 +964,30 @@ async function callApi(request) {
     async function performCall(url) {
         try {
             const response = await fetch(url);
-            const data = await response.json();
+
+            if (!response.ok) {
+                return {
+                    data: null,
+                    request: request,
+                    success: false,
+                    status: response.status,
+                    error: new Error(describeApiHttpError(response.status))
+                };
+            }
+
+            let data;
+
+            try {
+                data = await response.json();
+            } catch (e) {
+                return {
+                    data: null,
+                    request: request,
+                    success: false,
+                    status: response.status,
+                    error: new Error('the response was not JSON, so this does not look like a Servarr API')
+                };
+            }
 
             const apiResponse = {
                 data: data,
@@ -844,6 +1003,13 @@ async function callApi(request) {
                     }
 
                     let config = getVersionConfig(site.type, data.version);
+
+                    if (!config) {
+                        // An unrecognised version shouldn't fail the call; just leave the advanced settings alone
+                        log(`No search path configuration for ${site.type} version ${data.version}, leaving advanced settings unchanged`, 'warn');
+
+                        return apiResponse;
+                    }
 
                     for (let i = 0; i < settings.sites.length; i++) {
                         if (settings.sites[i].id === site.id) {
@@ -879,10 +1045,18 @@ async function callApi(request) {
         return response;
     }
 
-    // try the api without v3
+    // lidarr & readarr only have the one API URL, and a rejected API key won't be accepted by an older API either
+    const hasLegacyApi = site.type === 'sonarr' || site.type === 'radarr';
+
+    if (!hasLegacyApi || response.status === 401 || response.status === 403) {
+        return response;
+    }
+
+    // try the api without v3 (legacy instances)
     url = getApiUrl(site, request.endpoint, false);
 
-    response = await performCall(url);
+    const legacyResponse = await performCall(url);
 
-    return response;
+    // if both fail, the v3 failure is the one worth reporting
+    return legacyResponse.success ? legacyResponse : response;
 }

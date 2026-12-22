@@ -10,9 +10,9 @@ See latest release changes in [CHANGELOG.md](./CHANGELOG.md).
 
 This extension streamlines searching across user‑hosted *Servarr* applications (Sonarr, Radarr, Lidarr, Readarr) by:
 
-- Auto-prefilling Servarr search pages when a user navigates to a URL containing `/add/new/<term>` (or similar).
+- Auto-searching Servarr when a user navigates to a URL containing `/add/new/<term>` (or similar): the term is forwarded to the app's own `?term=` search address, or typed into the search field on legacy Servarr versions.
 - Adding context menu items to search selected text directly in any configured Servarr instance.
-- Injecting small Servarr search icons/links into supported third‑party media sites (IMDb, TMDb, TVDb, Trakt, TVmaze, MusicBrainz, Letterboxd, TV Calendar, Rotten Tomatoes, Metacritic, Simkl, IPTorrents, Last.fm, Allociné, SensCritique, Betaseries, Prime Video, Rate Your Music, MyAnimeList, Wikipedia, etc.).
+- Injecting small Servarr search icons/links into supported third‑party media sites (IMDb, TMDb, TVDb, Trakt, TVmaze, MusicBrainz, Letterboxd, TV Calendar, Rotten Tomatoes, Metacritic, Simkl, IPTorrents, Last.fm, Allociné, SensCritique, Betaseries, Prime Video, Rate Your Music, MyAnimeList, Wikipedia, Orpheus, etc.).
 - Providing an options UI where users configure base URLs + API keys (optional) for automatic advanced selector configuration.
 - Backup & restore of user settings via a dedicated Options tab:
   - Exports a JSON file using a schema‑versioned envelope.
@@ -102,7 +102,8 @@ There is **no custom packer**, no dynamic code generation beyond Tailwind’s st
     "*://*.trakt.tv/*",
     "*://*.pogdesign.co.uk/*",
     "*://*.tvmaze.com/*",
-    "*://*.wikipedia.org/*"
+    "*://*.wikipedia.org/*",
+    "*://*.orpheus.network/*"
 ],
 "optional_host_permissions": [
     "<all_urls>"
@@ -148,6 +149,7 @@ There is **no custom packer**, no dynamic code generation beyond Tailwind’s st
     "*://*.pogdesign.co.uk/*",
     "*://*.tvmaze.com/*",
     "*://*.wikipedia.org/*",
+    "*://*.orpheus.network/*",
     "storage",
     "activeTab",
     "tabs",
@@ -188,7 +190,7 @@ All logic is synchronous or simple async with `fetch` only to user‑supplied Se
 |--------|---------|
 | Storage scope | `browser.storage.sync` / `local` (standard WebExtension) for configuration only. |
 | Personal data | None collected or transmitted externally. |
-| Network calls | Only to user Servarr instances (optional) when API key present—to detect version for auto configuration. |
+| Network calls | Only to user Servarr instances (optional) when API key present—to detect version for auto configuration. If the user sets an optional custom icon URL for an instance, that image is loaded from the address they entered wherever the icon is shown; nothing is loaded unless they set one. |
 | Telemetry | None. |
 | Tracking / Ads | None. |
 | Backup/restore | Export produces a local JSON download only; import reads a local JSON file chosen by the user. No data is transmitted externally. |
@@ -244,12 +246,13 @@ npm run firefox
 
 | Feature | Steps |
 |---------|-------|
-| Auto-search injection | Navigate to a configured Sonarr/Radarr URL, append `/add/new/<term>` → search field prefilled & results loaded. |
-| Context menu search | Select text on any page → right-click → choose a Servarr target → new tab opens to correct add/new path. |
+| Auto-search injection | Navigate to a configured Sonarr/Radarr URL, append `/add/new/<term>` → the address is forwarded to `/add/new?term=<term>` & results load. |
+| Context menu search | Select text on any page → right-click → choose a Servarr target → new tab opens the instance's search address (`/add/new?term=<term>`). An optional shortcut key for the menu entry can be set on the Context menu tab. |
 | Integration icons | Visit (e.g.) `https://www.imdb.com/title/tt0944947/` → Servarr icon(s) should inject near title region (depends on site layout). |
 
 | Enable/Disable toggle | Popup → toggle → integration icons & auto-search cease when disabled. |
 | Advanced auto-detect | In options: set base URL + API key for (e.g.) Sonarr → advanced selectors auto-populate; test by removing key and toggling detection off/on. |
+| Custom icon URL (optional) | In options: Settings → Show advanced → enter an image address for an instance → that instance's icon uses the image; an address that can't be loaded falls back to the built-in icon. |
 | Custom icon (if enabled) | In options, navigate to custom icon tab; enable & adjust position/colour; verify preview updates. |
 
 ### 8.4 Storage Inspection
@@ -304,7 +307,7 @@ Notes
 | Remote script injection | None (all scripts packaged locally). |
 | `eval` / dynamic function | Not used. |
 | Dangerous DOM APIs | Only standard element creation & attribute manipulation; no unsanitized HTML injection from external sources. |
-| External network endpoints | Only user-configured Servarr base URLs when API key present (GET/POST for version test). |
+| External network endpoints | Only user-configured Servarr base URLs when API key present (GET/POST for version test), plus an optional user-entered custom icon image (absolute `http(s)` address only, validated and length-limited, used purely as an image source). |
 | Permission minimization | Core set only; `<all_urls>` justified for unknown self-hosted domains & consistent injection model. |
 | CSP | Uses default WebExtension CSP; no inline JS reliance beyond standard HTML event-free patterns. |
 
@@ -365,8 +368,8 @@ Auto-search path:
 1. User navigates to an add/new URL carrying trailing search text.
 2. Content script checks path & extracts trailing segment.
 
-3. Waits for search input (configurable selectors) up to a timeout.
-4. Sets value, dispatches input event.
+3. Current Servarr versions (search path ending `?term=`): replaces the address with the app's own `?term=<term>` search URL, and the app runs the search.
+4. Legacy versions (path-style search path): waits for search input (configurable selectors) up to a timeout, sets value, dispatches input event.
 
 ---
 

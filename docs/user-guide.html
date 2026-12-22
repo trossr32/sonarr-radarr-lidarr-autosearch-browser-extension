@@ -151,11 +151,13 @@
                         <thead><tr><th>Setting</th><th>Description</th><th>When to disable</th></tr></thead>
                         <tbody>
                             <tr><td>Icon palette (foreground / background)</td><td>Customise the Servarr icon colours per site.</td><td>Changes save immediately; <strong>Reset colours</strong> restores defaults.</td></tr>
+                            <tr><td>Custom icon URL</td><td>The web address of an image (PNG or SVG) to show instead of the built-in icon — useful for telling apart instances of the same type, such as a separate 4K Radarr.</td><td>Leave blank to use the built-in icon. Addresses can be up to 500 characters. If the image can't be loaded (wrong address, or the site you're on blocks outside images) the built-in icon is shown instead.</td></tr>
                             <tr><td>Auto populate from API</td><td>Calls version / capability endpoints to infer correct selectors or paths.</td><td>If your server blocks the request or populates incorrect values.</td></tr>
                             <tr><td>Manual overrides (fields below)</td><td>(Visible when auto population is OFF) Provide explicit path / version selectors.</td><td>Use when custom reverse proxies or non-standard ports cause detection to fail.</td></tr>
                         </tbody>
                     </table>
                 </div>
+                <p>The default <strong>search path</strong> for current Servarr apps ends in <code>?term=</code> (for example <code>/add/new?term=</code>): the app reads the search term from the address itself, so the search field selector is not used. Only legacy versions (Sonarr v2, Radarr v0.2) still use a path such as <code>/addseries/</code> together with a selector. If you saved the older <code>/add/new/</code> style path it is upgraded automatically, and addresses in that style opened on your instance are forwarded to the new one.</p>
                 <p>The extension only performs version probing passively (non-blocking). If calls fail, defaults remain; basic functionality usually still works.</p>
 
                 <h3 id="43-integrations">Integrations</h3>
@@ -202,6 +204,7 @@
                         <thead><tr><th>Feature</th><th>Description</th></tr></thead>
                         <tbody>
                             <tr><td>Enable context menu</td><td>Registers context entries for active instances.</td></tr>
+                            <tr><td>Menu shortcut key</td><td>Optional letter that selects the <em>Search Servarr</em> entry from the keyboard while the right-click menu is open. Set it if the default letter clashes with another entry in your browser's menu (such as its own search entry); leave it blank for the browser default.</td></tr>
                             <tr><td>Dynamic instances</td><td>Each enabled Servarr app appears with a distinct action.</td></tr>
                         </tbody>
                     </table>
@@ -273,7 +276,8 @@
                         <thead><tr><th>Symptom</th><th>Checks / fixes</th></tr></thead>
                         <tbody>
                             <tr><td>No icons on a supported site</td><td>Confirm the site toggle is enabled; open the console (F12) with debug logging ON; check for selector errors.</td></tr>
-                            <tr><td>API calls failing</td><td>Verify base URL &amp; API key; test the same endpoint in the browser; watch for CORS or reverse proxy blocks.</td></tr>
+                            <tr><td>API calls failing</td><td>The <strong>Test</strong> button says why: a rejected API key, no API at that address (check the port and any URL base), or a response that isn't from a Servarr app. Verify base URL &amp; API key; test the same endpoint in the browser; watch for CORS or reverse proxy blocks.</td></tr>
+                            <tr><td>Search opens a "page not found" on your instance</td><td>The search path is out of date for your Servarr version. Turn <em>Auto populate from API</em> on with an API key set, or set the search path to <code>/add/new?term=</code> (Sonarr, Radarr) or <code>/add/search?term=</code> (Lidarr, Readarr).</td></tr>
                             <tr><td>Icon misplaced</td><td>Switch px ↔ % units; reduce offsets; verify <em>Use custom icon</em> is still enabled.</td></tr>
                             <tr><td>Context menu missing</td><td>Re-toggle the context menu feature; reload the page.</td></tr>
                             <tr><td>Settings not saving</td><td>Ensure no private / ephemeral browsing session is clearing storage; look for errors in the console.</td></tr>
@@ -405,7 +409,7 @@
             </div>
             <div class="footer-bottom">
                 <span>Also answers to <a href="https://servarrsearch.app">servarrsearch.app</a> · Not affiliated with the Servarr projects.</span>
-                <span class="version" data-version>v3.2.0</span>
+                <span class="version" data-version>v3.3.0</span>
             </div>
         </div>
     </footer>
