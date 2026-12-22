@@ -63,7 +63,8 @@
         "*://*.trakt.tv/*",
         "*://*.pogdesign.co.uk/*",
         "*://*.tvmaze.com/*",
-        "*://*.wikipedia.org/*"
+        "*://*.wikipedia.org/*",
+        "*://*.orpheus.network/*"
       ],
       "js": [
         "content/js/jquery.min.js",
@@ -92,6 +93,7 @@
         "content/engines/integrations/myanimelist.js",
         "content/engines/integrations/rateyourmusic.js",
         "content/engines/integrations/wikipedia.js",
+        "content/engines/integrations/orpheus.js",
         "content/js/content_script.js"
       ],
       "run_at": "document_idle"
@@ -122,6 +124,7 @@
     "*://*.pogdesign.co.uk/*",
     "*://*.tvmaze.com/*",
     "*://*.wikipedia.org/*",
+    "*://*.orpheus.network/*",
     "storage",
     "activeTab",
     "tabs",
