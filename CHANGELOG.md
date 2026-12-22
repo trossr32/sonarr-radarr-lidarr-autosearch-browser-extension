@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Added
+
+- Add Orpheus integration that injects a Lidarr icon on artist and album pages, searching for the artist name or for the artist and album title.
+
 ## 3.2.0
 
 ### Added

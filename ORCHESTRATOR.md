@@ -148,6 +148,7 @@ Decisions Log
 - 2026-07-03: Documented the standard release process for contributor PRs into staging (version bump locations, changelog format, contributor credits) in CLAUDE.md "Release process".
 - 2026-07-03: TVMaze /shows directory engine (PR#343) matcher tightened to a regex (`/tvmaze\.com\/shows\/?($|[?#])/i`) covering the trailing-slash variant while still excluding show detail pages.
 - 2026-07-03: Built the arrsearch.app website in `docs/` (static HTML/CSS/JS, no build step) to replace the Jekyll-rendered README on GitHub Pages; `_config.yml` deleted. Pages source must be switched to `master:/docs`. Site is canonical for user docs; wiki remains canonical for contributor docs. See CLAUDE.md "Website (docs/)".
+- 2026-12-20: Added the Orpheus integration as two engines (artist, album) sharing the id `orpheus`. New entries must go last in `defaultSettings.integrations`, because `getSettings` restores `warning` text by array index. `tests/playwright/site.integrations.tests/orpheus.spec.ts` runs the built extension against locally served pages, because Orpheus needs a login.
 
 Open Risks Queue
 - Monitor SPA engines for recurrent regressions on Trakt/Metacritic.
