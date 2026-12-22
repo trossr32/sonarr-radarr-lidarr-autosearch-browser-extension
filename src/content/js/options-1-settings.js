@@ -280,13 +280,25 @@ var initialiseBasicForm = function (settings) {
             .append($(`<div class="w-40 shrink-0"><div for="${site.id}IconBg" class="text-sm pt-1">Icon background colour</div></div>`))
             .append($bgInput);
 
-        const $customIconInput = $(`<input type="text" id="${site.id}IconCustomUrl" data-site-id="${site.id}" placeholder="https://example.com/icons/radarr-4k.png" maxlength="${sanitizeCustomIconUrl.maxLength}" autocomplete="off" spellcheck="false" aria-describedby="${site.id}IconCustomUrlHelp" class="text-white flex-1 min-w-0 rounded-md border border-slate-600 bg-slate-800 px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:cursor-not-allowed" />`)
+        // The ids are set with attr() rather than written into the markup, so the instance id is never parsed as HTML.
+        const customIconId = `${site.id}IconCustomUrl`;
+        const $customIconInput = $('<input type="text" placeholder="https://example.com/icons/radarr-4k.png" autocomplete="off" spellcheck="false" class="text-white flex-1 min-w-0 rounded-md border border-slate-600 bg-slate-800 px-2 py-1 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:cursor-not-allowed" />')
+            .attr({
+                id: customIconId,
+                'data-site-id': site.id,
+                maxlength: sanitizeCustomIconUrl.maxLength,
+                'aria-describedby': `${customIconId}Help`
+            })
             .val(site.icon && site.icon.customUrl ? site.icon.customUrl : '');
         const customIconGroup = $('<div class="flex items-center gap-4"></div>')
-            .append($(`<div class="w-40 shrink-0"><div for="${site.id}IconCustomUrl" class="text-sm pt-1">Custom icon URL</div></div>`))
+            .append($('<div class="w-40 shrink-0"></div>')
+                .append($('<div class="text-sm pt-1">Custom icon URL</div>').attr('for', customIconId)))
             .append($customIconInput);
-        const customIconHelp = $(`<p id="${site.id}IconCustomUrlHelp" class="text-xs text-slate-400">Optional. The web address of an image (PNG or SVG) to show instead of the built-in icon, handy for telling apart instances of the same type such as a 4K Radarr. Leave blank to use the built-in icon with the colours above.</p>`);
-        const customIconInvalid = $(`<p id="${site.id}IconCustomUrlInvalid" class="hidden text-xs text-rose-400">Enter a full address starting with https:// or http://, no longer than ${sanitizeCustomIconUrl.maxLength} characters. The built-in icon is being used until then.</p>`);
+        const customIconHelp = $('<p class="text-xs text-slate-400">Optional. The web address of an image (PNG or SVG) to show instead of the built-in icon, handy for telling apart instances of the same type such as a 4K Radarr. Leave blank to use the built-in icon with the colours above.</p>')
+            .attr('id', `${customIconId}Help`);
+        const customIconInvalid = $('<p class="hidden text-xs text-rose-400"></p>')
+            .attr('id', `${customIconId}Invalid`)
+            .text(`Enter a full address starting with https:// or http://, no longer than ${sanitizeCustomIconUrl.maxLength} characters. The built-in icon is being used until then.`);
 
         iconRow.append(fgGroup, bgGroup, customIconGroup, customIconHelp, customIconInvalid);
         footer.append(iconRow);
