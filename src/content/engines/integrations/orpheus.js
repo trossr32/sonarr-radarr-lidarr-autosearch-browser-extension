@@ -34,5 +34,27 @@
         }
     });
 
-    window.__servarrEngines.list.push(Artist);
+    var Album = Def({
+        id: 'orpheus',
+        key: 'orpheus-album',
+        siteType: 'lidarr',
+        match: function (_document, url) {
+            return isOrpheusPage(url, '/torrents.php');
+        },
+        containerSelector: '.thin > .header > h2',
+        insertWhere: 'prepend',
+        iconStyle: 'width: 26px; margin: 0 4px -4px 0;',
+        getSearch: function (el) {
+            var titleLink = el.querySelector('a[href^="torrents.php?id="]');
+            var title = titleLink ? titleLink.textContent.trim() : '';
+            if (!title) return '';
+
+            var artistLink = el.querySelector('a[href^="artist.php?id="]');
+            var artist = artistLink ? artistLink.textContent.trim() : '';
+
+            return artist ? artist + ' ' + title : title;
+        }
+    });
+
+    window.__servarrEngines.list.push(Artist, Album);
 })();
