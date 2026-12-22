@@ -17,6 +17,7 @@ All notable changes to this project will be documented in this file.
 - The API connection test now reports why it failed (rejected API key, no API at the address, not a Servarr instance) instead of a JSON parsing error.
 - Lidarr and Readarr version detection no longer has an upper version limit, so a future major version won't fail the connection test.
 - Unit tests now run against the extension's real code rather than copies of it.
+- Updated dependencies, including the bundled jQuery (3.7.1 to 4.1.0) and Font Awesome (7.2.0 to 7.3.1), and Playwright for the integration tests.
 
 ### Fixed
 

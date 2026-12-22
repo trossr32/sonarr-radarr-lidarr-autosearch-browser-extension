@@ -14,11 +14,11 @@
 
 This is an extension for Chromium browsers and Firefox that:
 
-1. Populates the search field on a servarr instance with any text added to the end of the search URL and then triggers the input event on the search field to fire off a search request. For instance, the standard search page url for Sonarr would be http://my.sonarr.domain:7357/add/new. This extension takes a URL like http://my.sonarr.domain:7357/add/new/fringe and automatically triggers the page to show results for fringe.
+1. Searches a Servarr instance for any text added to the end of its search URL. For instance, the standard search page url for Sonarr would be http://my.sonarr.domain:7357/add/new. This extension takes a URL like http://my.sonarr.domain:7357/add/new/fringe and automatically shows results for fringe, by forwarding it to the app's own search address (http://my.sonarr.domain:7357/add/new?term=fringe).
 
 2. When right-clicking selected text on any page this extension exposes a context menu with entries for Sonarr, Radarr, Lidarr and Readarr that allow a direct search for the selected text in a new tab.
 
-3. Adds Servarr icons as direct search links on IMDb, TVDb, TMDb, Trakt, TVmaze, MusicBrainz, Letterboxd, TV Calendar, Rotten Tomatoes, metacritic, simkl, IPTorrents, last.fm, Allociné, SensCritique, Betaseries, Prime Video, Rate Your Music, MyAnimeList and Orpheus websites.
+3. Adds Servarr icons as direct search links on IMDb, TVDb, TMDb, Trakt, TVmaze, MusicBrainz, Letterboxd, TV Calendar, Rotten Tomatoes, metacritic, simkl, IPTorrents, last.fm, Allociné, SensCritique, Betaseries, Prime Video, Rate Your Music, MyAnimeList, Wikipedia and Orpheus websites.
 
 The extension can be disabled from the extension's popup and each context menu item can be disabled from the settings page.
 
@@ -55,13 +55,13 @@ Note: this extension defaults to settings applicable to the latest versions of S
 Fill out the URL fields for each of your Servarr instances in the format http://my.servarr.domain:7357. If you also fill in the API keys for each instance, the advanced settings will be automatically
 populated based on your instance version.
 
-Grant permission for the extension to run on the domains of your Servarr instances. This is required for the extension to be able to populate the search field.
+Grant permission for the extension to run on the domains of your Servarr instances. This is required for the extension to be able to run searches on your instances.
 
 ### Advanced settings
 
-**Search path** - this needs to match the URL path that is the search page. This would only ever need to be changed if the URLs are changed by the Servarr developers.
+**Search path** - this needs to match the URL path that is the search page. For current Servarr versions it ends in `?term=` (for example `/add/new?term=`), so the app reads the search term from the address itself. This would only ever need to be changed if the URLs are changed by the Servarr developers.
 
-**Search input selector** - This text is used as a jQuery selector when the extension is trying to find the input search element. Again, this should only require changing to react to changes made by the Sonarr/Radarr/Lidarr developers.
+**Search input selector** - This text is used as a jQuery selector when the extension is trying to find the input search element. It is only used with a legacy path-style search path (one not ending in `?term=`). Again, this should only require changing to react to changes made by the Sonarr/Radarr/Lidarr developers.
 
 ### Integrations
 

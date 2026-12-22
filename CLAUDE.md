@@ -81,6 +81,9 @@ After contributor PRs are merged into `staging`, the standard release prep is do
 
 **Contributors** (for first-time contributors):
 - `README.md` "Thanks" section — append an avatar anchor following the existing `<a href='https://github.com/<user>' ...><picture><img src="https://avatars.githubusercontent.com/<user>?s=64&v=4" ...></picture></a>` pattern.
+- `src/options.html` Support tab "Acknowledgements" card — append the same avatar anchor (same pattern, with the `class="w-8 h-8 rounded-full"` image used there).
+- `docs/index.html` "Contributors" section — append an avatar link to the `<div class="avatars">` list (`?s=128` image).
+- All three lists must name the same people in the same order; compare them before finishing.
 - Contributor credit also goes in the CHANGELOG bullet (see above).
 
 The wiki holds no version, changelog, or contributor content. `wiki/` is a gitignored local checkout of the GitHub wiki repo (`https://github.com/trossr32/sonarr-radarr-lidarr-autosearch-browser-extension.wiki.git`) — it has its own git history; commit and push wiki edits there directly (wikis have no PR flow). If `wiki/` is missing, clone that URL into it.
