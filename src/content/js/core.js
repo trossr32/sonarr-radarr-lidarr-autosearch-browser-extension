@@ -834,6 +834,64 @@ let buildServarrSearchUrl = (site, term) => {
 };
 
 /**
+ * URL match patterns for links that getSearchTermFromUrl can turn into a search, by Servarr type. Used to only offer the
+ * link context menu where it can do something. Percent-encoded forms cover links wrapped in a redirect.
+ */
+let linkTargetPatterns = (() => {
+    const imdb = [
+        '*://*.imdb.com/*title/tt*',
+        '*://*/*imdb*/tt*',
+        '*://*/*/tt*imdb*',
+        '*://*/*imdb*%2Ftt*',
+        '*://*/*%2Ftt*imdb*',
+        '*://*/*imdb=*',
+        '*://*/*imdbid=*'
+    ];
+    const tmdb = (kind) => [
+        `*://*.themoviedb.org/${kind}/*`,
+        `*://*/*themoviedb.org/${kind}/*`,
+        `*://*/*themoviedb.org%2F${kind}%2F*`
+    ];
+
+    return {
+        sonarr: [...imdb, ...tmdb('tv')],
+        radarr: [...imdb, ...tmdb('movie')],
+        lidarr: ['*://*.musicbrainz.org/artist/*', '*://*.musicbrainz.org/release-group/*', '*://*.musicbrainz.org/release/*']
+    };
+})();
+
+/**
+ * Get an exact search term (e.g. 'imdb:tt0133093') from an id in a link's URL.
+ * @param {string} url
+ * @param {string} siteType - TMDb numbers movies and TV shows separately, so an id is only used for the matching type
+ * @returns {string} the search term, or '' if the URL has no id this type can search for
+ */
+let getSearchTermFromUrl = (url, siteType) => {
+    let link = String(url || '');
+
+    try {
+        link = decodeURIComponent(link);
+    } catch (e) { /* not valid percent-encoding, so use it as it is */ }
+
+    if (siteType === 'lidarr') {
+        const mbid = link.match(/musicbrainz\.org\/(?:artist|release-group|release)\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})/i);
+        return mbid ? `lidarr:${mbid[1].toLowerCase()}` : '';
+    }
+
+    if (siteType !== 'sonarr' && siteType !== 'radarr') return '';
+
+    // 'imdb=32558705', 'imdbid=tt32558705', or a '/tt32558705' path segment in a URL that mentions IMDb
+    const imdb = link.match(/[?&]imdb(?:id)?=(?:tt)?0*([1-9]\d{0,9})(?!\w)/i) ||
+        (/imdb/i.test(link) && link.match(/\/tt0*([1-9]\d{0,9})(?!\w)/i));
+
+    // IMDb ids are padded to at least 7 digits
+    if (imdb) return `imdb:tt${imdb[1].padStart(7, '0')}`;
+
+    const tmdb = link.match(siteType === 'radarr' ? /themoviedb\.org\/movie\/(\d+)/i : /themoviedb\.org\/tv\/(\d+)/i);
+    return tmdb ? `tmdb:${tmdb[1]}` : '';
+};
+
+/**
  * For a query-style search path, work out whether a URL is the old path-style form of it (e.g. '/add/new/fringe' when the
  * search path is '/add/new?term=') and if so return the query-style URL to use instead. Keeps old bookmarks, custom search
  * engines and links working on UIs that no longer route the path-style form.

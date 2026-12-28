@@ -16,7 +16,7 @@ This is an extension for Chromium browsers and Firefox that:
 
 1. Searches a Servarr instance for any text added to the end of its search URL. For instance, the standard search page url for Sonarr would be http://my.sonarr.domain:7357/add/new. This extension takes a URL like http://my.sonarr.domain:7357/add/new/fringe and automatically shows results for fringe, by forwarding it to the app's own search address (http://my.sonarr.domain:7357/add/new?term=fringe).
 
-2. When right-clicking selected text on any page this extension exposes a context menu with entries for Sonarr, Radarr, Lidarr and Readarr that allow a direct search for the selected text in a new tab.
+2. When right-clicking selected text on any page this extension exposes a context menu with entries for Sonarr, Radarr, Lidarr and Readarr that allow a direct search for the selected text in a new tab. Right-clicking a link that contains an IMDb, TMDb or MusicBrainz id offers an exact search for that id.
 
 3. Adds Servarr icons as direct search links on IMDb, TVDb, TMDb, Trakt, TVmaze, MusicBrainz, Letterboxd, TV Calendar, Rotten Tomatoes, metacritic, simkl, IPTorrents, last.fm, Allociné, SensCritique, Betaseries, Prime Video, Rate Your Music, MyAnimeList, Wikipedia and Orpheus websites.
 
