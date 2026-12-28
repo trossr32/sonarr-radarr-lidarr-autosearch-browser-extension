@@ -365,6 +365,13 @@ let sessionId,
                 image: 'orpheus.png',
                 enabled: true,
                 warning: 'Orpheus requires an account to be viewed. The developer does not maintain an active account. This integration is entirely community supported.'
+            },
+            {
+                id: 'nzbplanet',
+                name: 'NZBPlanet',
+                image: 'nzbplanet.svg',
+                enabled: true,
+                warning: 'NZBPlanet requires an account to be viewed. The developer does not maintain an active account. This integration is entirely community supported.'
             }
             // {
             //     id: 'nextepisode',
