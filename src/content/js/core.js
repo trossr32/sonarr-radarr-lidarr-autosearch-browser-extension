@@ -853,18 +853,27 @@ let linkTargetPatterns = (() => {
         `*://*/*themoviedb.org%2F${kind}%2F*`
     ];
 
+    const tvdb = [
+        '*://*.thetvdb.com/*tab=series*',
+        '*://*/*thetvdb.com/*tab=series*',
+        '*://*/*thetvdb.com%2F*tab%3Dseries*'
+    ];
+    // TV release names, e.g. '/Some.Show.S03E10.1080p-GROUP' (patterns are case-sensitive and have no digit wildcard)
+    const releases = ['.S0', '.S1', '.S2', '.s0', '.s1', '.s2'].map(season => `*://*/*${season}*`);
+
     return {
-        sonarr: [...imdb, ...tmdb('tv')],
+        sonarr: [...imdb, ...tmdb('tv'), ...tvdb, ...releases],
         radarr: [...imdb, ...tmdb('movie')],
         lidarr: ['*://*.musicbrainz.org/artist/*', '*://*.musicbrainz.org/release-group/*', '*://*.musicbrainz.org/release/*']
     };
 })();
 
 /**
- * Get an exact search term (e.g. 'imdb:tt0133093') from an id in a link's URL.
+ * Get a search term from a link's URL: an exact one (e.g. 'imdb:tt0133093') if it contains an id, or for Sonarr the show's
+ * title if it ends in a TV release name.
  * @param {string} url
  * @param {string} siteType - TMDb numbers movies and TV shows separately, so an id is only used for the matching type
- * @returns {string} the search term, or '' if the URL has no id this type can search for
+ * @returns {string} the search term, or '' if the URL has nothing this type can search for
  */
 let getSearchTermFromUrl = (url, siteType) => {
     let link = String(url || '');
@@ -888,7 +897,16 @@ let getSearchTermFromUrl = (url, siteType) => {
     if (imdb) return `imdb:tt${imdb[1].padStart(7, '0')}`;
 
     const tmdb = link.match(siteType === 'radarr' ? /themoviedb\.org\/movie\/(\d+)/i : /themoviedb\.org\/tv\/(\d+)/i);
-    return tmdb ? `tmdb:${tmdb[1]}` : '';
+    if (tmdb) return `tmdb:${tmdb[1]}`;
+
+    if (siteType !== 'sonarr') return '';
+
+    const tvdb = link.match(/thetvdb\.com\/\S*[?&]tab=series&(?:\S*&)?id=([1-9]\d*)/i);
+    if (tvdb) return `tvdb:${tvdb[1]}`;
+
+    // everything before the season marker in a release name is the title
+    const release = link.match(/\/([^/?#]+?)\.S\d{1,2}(?:E\d{1,4}|(?=\.))[^/?#]*$/i);
+    return release ? release[1].replace(/[._+]+/g, ' ').replace(/\s*-+(?=\s|$)/g, '').trim() : '';
 };
 
 /**

@@ -23,6 +23,16 @@ const links = [
     ['https://example.com/?url=https%3A%2F%2Fwww.themoviedb.org%2Fmovie%2F603', '', 'tmdb:603', ''],
     [`https://musicbrainz.org/artist/${mbid}`, '', '', `lidarr:${mbid}`],
     [`https://musicbrainz.org/release-group/${mbid}`, '', '', `lidarr:${mbid}`],
+    ['https://derefer.nzbplanet.net/?url=http://thetvdb.com/?tab=series&id=364093', 'tvdb:364093', '', ''],
+    ['https://example.com/?url=http%3A%2F%2Fthetvdb.com%2F%3Ftab%3Dseries%26id%3D364093', 'tvdb:364093', '', ''],
+    ['https://thetvdb.com/?tab=episode&id=364093', '', '', ''],
+    ['https://nzbplanet.net/details/0123abcd/Star.Trek.Picard.S03E10.1080p.AMZN.WEB-DL.DDP5.1.H.264-PiA', 'Star Trek Picard', '', ''],
+    ['https://nzbplanet.net/details/0123abcd/star.trek.picard.s03e10.1080p-grp', 'star trek picard', '', ''],
+    ['https://nzbplanet.net/details/0123abcd/Star.Trek-.Picard.S01.1080p-GRP', 'Star Trek Picard', '', ''],
+    ['https://nzbplanet.net/details/0123abcd/Ghosts.2021.S01E01E02.720p-GRP', 'Ghosts 2021', '', ''],
+    ['https://nzbplanet.net/details/0123abcd/Spider-Man.S01E01.720p-GRP', 'Spider-Man', '', ''],
+    ['https://nzbplanet.net/details/0123abcd/Some.Movie.2026.1080p-GRP', '', '', ''],
+    ['https://nzbplanet.net/series/42481', '', '', ''],
     ['https://example.com/movies?imdb=', '', '', ''],
     ['https://example.com/movies?imdb=0', '', '', ''],
     ['https://example.com/movies?imdb=100%', 'imdb:tt0000100', 'imdb:tt0000100', ''],
@@ -99,7 +109,7 @@ describe.each(['eventPage.chrome.js', 'eventPage.js'])('menus built by %s', (fil
         expect(new Set(menus.map(m => m.id)).size).toBe(menus.length);
     });
 
-    test.each(links.filter(([url]) => url))('link entries are offered wherever there is an id: %s', (url, sonarr, radarr) => {
+    test.each(links.filter(([url]) => url))('link entries are offered wherever there is a search term: %s', (url, sonarr, radarr) => {
         const shown = id => menus.find(m => m.id === id).targetUrlPatterns.some(p => matchesPattern(p, url));
 
         if (sonarr) expect(shown('sonarrLinkMenu')).toBe(true);
@@ -112,6 +122,8 @@ describe.each(['eventPage.chrome.js', 'eventPage.js'])('menus built by %s', (fil
 
         expect(shown('sonarrRadarrLidarrLink', 'https://example.com/some/page')).toBe(false);
         expect(shown('sonarrRadarrLidarrLink', 'https://www.imdb.com/name/nm0000206/')).toBe(false);
+        expect(shown('sonarrRadarrLidarrLink', 'https://nzbplanet.net/series/42481')).toBe(false);
+        expect(shown('radarrLinkMenu', 'https://nzbplanet.net/details/0123abcd/Some.Show.S01E01-GRP')).toBe(false);
         expect(shown('sonarrLinkMenu', 'https://www.themoviedb.org/movie/603')).toBe(false);
         expect(shown('radarrLinkMenu', 'https://www.themoviedb.org/tv/1396')).toBe(false);
     });
