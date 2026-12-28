@@ -247,11 +247,26 @@ browser.runtime.onMessage.addListener(async (msg, sender) => {
     }
 });
 
+let menuRebuild = Promise.resolve();
+
+/**
+ * Rebuild the context menus once any rebuild already running has finished. Overlapping rebuilds (install, or several
+ * settings saves in a row) would create duplicate ids and could leave the menu showing the older settings.
+ * @param {Setting} settings
+ * @returns {Promise<void>}
+ */
+function buildMenus(settings) {
+    const rebuild = menuRebuild.then(() => rebuildMenus(settings));
+    menuRebuild = rebuild.catch(() => {});
+
+    return rebuild;
+}
+
 /**
  * Build the browser context menus (grouped by type, parity with Firefox)
  * @param {Setting} settings 
  */
-async function buildMenus(settings) {
+async function rebuildMenus(settings) {
     await browser.contextMenus?.removeAll();
 
     if (!browser.contextMenus || !settings?.config?.enabled || !settings?.config?.contextMenu) return;
