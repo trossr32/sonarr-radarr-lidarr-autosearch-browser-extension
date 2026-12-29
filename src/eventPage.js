@@ -169,6 +169,7 @@ async function initRun(tabOrId, evt) {
         await browser.tabs.executeScript(tab.id, { file: 'content/engines/integrations/rateyourmusic.js' });
         await browser.tabs.executeScript(tab.id, { file: 'content/engines/integrations/wikipedia.js' });
         await browser.tabs.executeScript(tab.id, { file: 'content/engines/integrations/orpheus.js' });
+        await browser.tabs.executeScript(tab.id, { file: 'content/engines/integrations/nzbplanet.js' });
         await browser.tabs.executeScript(tab.id, { file: 'content/js/content_script.js' });
 
         // release lock

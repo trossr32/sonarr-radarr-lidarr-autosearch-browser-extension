@@ -12,7 +12,7 @@ This extension streamlines searching across user‑hosted *Servarr* applications
 
 - Auto-searching Servarr when a user navigates to a URL containing `/add/new/<term>` (or similar): the term is forwarded to the app's own `?term=` search address, or typed into the search field on legacy Servarr versions.
 - Adding context menu items to search selected text directly in any configured Servarr instance.
-- Injecting small Servarr search icons/links into supported third‑party media sites (IMDb, TMDb, TVDb, Trakt, TVmaze, MusicBrainz, Letterboxd, TV Calendar, Rotten Tomatoes, Metacritic, Simkl, IPTorrents, Last.fm, Allociné, SensCritique, Betaseries, Prime Video, Rate Your Music, MyAnimeList, Wikipedia, Orpheus, etc.).
+- Injecting small Servarr search icons/links into supported third‑party media sites (IMDb, TMDb, TVDb, Trakt, TVmaze, MusicBrainz, Letterboxd, TV Calendar, Rotten Tomatoes, Metacritic, Simkl, IPTorrents, Last.fm, Allociné, SensCritique, Betaseries, Prime Video, Rate Your Music, MyAnimeList, Wikipedia, Orpheus, NZBPlanet, etc.).
 - Providing an options UI where users configure base URLs + API keys (optional) for automatic advanced selector configuration.
 - Backup & restore of user settings via a dedicated Options tab:
   - Exports a JSON file using a schema‑versioned envelope.
@@ -103,7 +103,8 @@ There is **no custom packer**, no dynamic code generation beyond Tailwind’s st
     "*://*.pogdesign.co.uk/*",
     "*://*.tvmaze.com/*",
     "*://*.wikipedia.org/*",
-    "*://*.orpheus.network/*"
+    "*://*.orpheus.network/*",
+    "*://*.nzbplanet.net/*"
 ],
 "optional_host_permissions": [
     "<all_urls>"
@@ -150,6 +151,7 @@ There is **no custom packer**, no dynamic code generation beyond Tailwind’s st
     "*://*.tvmaze.com/*",
     "*://*.wikipedia.org/*",
     "*://*.orpheus.network/*",
+    "*://*.nzbplanet.net/*",
     "storage",
     "activeTab",
     "tabs",

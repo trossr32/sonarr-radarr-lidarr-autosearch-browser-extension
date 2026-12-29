@@ -170,6 +170,7 @@ async function initRun(tabId, evt) {
                 'content/engines/integrations/rateyourmusic.js',
                 'content/engines/integrations/wikipedia.js',
                 'content/engines/integrations/orpheus.js',
+                'content/engines/integrations/nzbplanet.js',
                 'content/js/content_script.js'
             ]
         });
