@@ -365,6 +365,13 @@ let sessionId,
                 image: 'orpheus.png',
                 enabled: true,
                 warning: 'Orpheus requires an account to be viewed. The developer does not maintain an active account. This integration is entirely community supported.'
+            },
+            {
+                id: 'nzbplanet',
+                name: 'NZBPlanet',
+                image: 'nzbplanet.svg',
+                enabled: true,
+                warning: 'NZBPlanet requires an account to be viewed. The developer does not maintain an active account. This integration is entirely community supported.'
             }
             // {
             //     id: 'nextepisode',
@@ -831,6 +838,83 @@ let buildServarrSearchUrl = (site, term) => {
     const safeTerm = isQueryStyleSearchPath(path) ? cleaned : sanitizeSearchTerm(cleaned);
 
     return base + path + encodeURIComponent(safeTerm).replace(/%3A/g, ':');
+};
+
+/**
+ * URL match patterns for links that getSearchTermFromUrl can turn into a search, by Servarr type. Used to only offer the
+ * link context menu where it can do something. Percent-encoded forms cover links wrapped in a redirect.
+ */
+let linkTargetPatterns = (() => {
+    const imdb = [
+        '*://*.imdb.com/*title/tt*',
+        '*://*/*imdb*/tt*',
+        '*://*/*/tt*imdb*',
+        '*://*/*imdb*%2Ftt*',
+        '*://*/*%2Ftt*imdb*',
+        '*://*/*imdb=*',
+        '*://*/*imdbid=*'
+    ];
+    const tmdb = (kind) => [
+        `*://*.themoviedb.org/${kind}/*`,
+        `*://*/*themoviedb.org/${kind}/*`,
+        `*://*/*themoviedb.org%2F${kind}%2F*`
+    ];
+
+    const tvdb = [
+        '*://*.thetvdb.com/*tab=series*',
+        '*://*/*thetvdb.com/*tab=series*',
+        '*://*/*thetvdb.com%2F*tab%3Dseries*'
+    ];
+    // TV release names, e.g. '/Some.Show.S03E10.1080p-GROUP' (patterns are case-sensitive and have no digit wildcard)
+    const releases = ['.S0', '.S1', '.S2', '.s0', '.s1', '.s2'].map(season => `*://*/*${season}*`);
+
+    return {
+        sonarr: [...imdb, ...tmdb('tv'), ...tvdb, ...releases],
+        radarr: [...imdb, ...tmdb('movie')],
+        lidarr: ['*://*.musicbrainz.org/artist/*', '*://*.musicbrainz.org/release-group/*', '*://*.musicbrainz.org/release/*']
+    };
+})();
+
+/**
+ * Get a search term from a link's URL: an exact one (e.g. 'imdb:tt0133093') if it contains an id, or for Sonarr the show's
+ * title if it contains a TV release name.
+ * @param {string} url
+ * @param {string} siteType - TMDb numbers movies and TV shows separately, so an id is only used for the matching type
+ * @returns {string} the search term, or '' if the URL has nothing this type can search for
+ */
+let getSearchTermFromUrl = (url, siteType) => {
+    let link = String(url || '');
+
+    try {
+        link = decodeURIComponent(link);
+    } catch (e) { /* not valid percent-encoding, so use it as it is */ }
+
+    if (siteType === 'lidarr') {
+        const mbid = link.match(/musicbrainz\.org\/(?:artist|release-group|release)\/([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})/i);
+        return mbid ? `lidarr:${mbid[1].toLowerCase()}` : '';
+    }
+
+    if (siteType !== 'sonarr' && siteType !== 'radarr') return '';
+
+    // 'imdb=32558705', 'imdbid=tt32558705', or a '/tt32558705' path segment in a URL that mentions IMDb
+    const imdb = link.match(/[?&]imdb(?:id)?=(?:tt)?0*([1-9]\d{0,9})(?!\w)/i) ||
+        (/imdb/i.test(link) && link.match(/\/tt0*([1-9]\d{0,9})(?!\w)/i));
+
+    // IMDb ids are padded to at least 7 digits
+    if (imdb) return `imdb:tt${imdb[1].padStart(7, '0')}`;
+
+    const tmdb = link.match(siteType === 'radarr' ? /themoviedb\.org\/movie\/(\d+)/i : /themoviedb\.org\/tv\/(\d+)/i);
+    if (tmdb) return `tmdb:${tmdb[1]}`;
+
+    if (siteType !== 'sonarr') return '';
+
+    const tvdb = /thetvdb\.com\/\S*[?&]tab=series(?!\w)/i.test(link) && link.match(/thetvdb\.com\/\S*[?&]id=([1-9]\d*)/i);
+    if (tvdb) return `tvdb:${tvdb[1]}`;
+
+    // Everything before the season marker in a release name is the title. The name can be any path segment or query value,
+    // but not the host (e.g. 'cdn.s1.example.com').
+    const release = link.replace(/^[a-z]+:\/\/[^/?#]*/i, '').match(/[/=]([^/?#=]+?)\.S\d{1,2}(?:E\d{1,4}|(?![a-z0-9]))/i);
+    return release ? release[1].replace(/[._+]+/g, ' ').replace(/\s*-+(?=\s|$)/g, '').trim() : '';
 };
 
 /**

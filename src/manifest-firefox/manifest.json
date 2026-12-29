@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "Sonarr/Radarr/Lidarr autosearch",
   "description": "Exposes a context menu that enables direct searching for tv shows, movies and other text in Sonarr, Radarr, Lidarr and Readarr.",
-  "version": "3.3.0.0",
+  "version": "3.4.0.0",
   "browser_action": {
     "default_icon": "content/assets/images/SonarrRadarrLidarr128.png",
     "default_popup": "popup.html"
@@ -64,7 +64,8 @@
         "*://*.pogdesign.co.uk/*",
         "*://*.tvmaze.com/*",
         "*://*.wikipedia.org/*",
-        "*://*.orpheus.network/*"
+        "*://*.orpheus.network/*",
+        "*://*.nzbplanet.net/*"
       ],
       "js": [
         "content/js/jquery.min.js",
@@ -94,6 +95,7 @@
         "content/engines/integrations/rateyourmusic.js",
         "content/engines/integrations/wikipedia.js",
         "content/engines/integrations/orpheus.js",
+        "content/engines/integrations/nzbplanet.js",
         "content/js/content_script.js"
       ],
       "run_at": "document_idle"
@@ -125,6 +127,7 @@
     "*://*.tvmaze.com/*",
     "*://*.wikipedia.org/*",
     "*://*.orpheus.network/*",
+    "*://*.nzbplanet.net/*",
     "storage",
     "activeTab",
     "tabs",

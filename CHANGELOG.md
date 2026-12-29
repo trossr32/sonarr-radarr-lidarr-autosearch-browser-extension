@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## 3.4.0
+
+### Added
+
+- Add a *Search Servarr for this link* context menu entry for links that identify a title: IMDb, TMDb, TheTVDB and MusicBrainz ids are searched for exactly, and TV release names (such as `Some.Show.S01E01`) search Sonarr for the show - ([PR#373](https://github.com/trossr32/sonarr-radarr-lidarr-autosearch-browser-extension/pull/373)). Thanks to [manonstreet](https://github.com/manonstreet).
+- Add NZBPlanet integration that injects a Radarr icon on movie pages and a Sonarr icon on series pages, searching by IMDb and TheTVDB id - ([PR#372](https://github.com/trossr32/sonarr-radarr-lidarr-autosearch-browser-extension/pull/372)). Thanks to [manonstreet](https://github.com/manonstreet). This needs access to nzbplanet.net, so browsers may ask for the new permission when updating.
+
+### Fixed
+
+- Fixed "duplicate id" errors, and the context menu sometimes keeping older settings, when settings were saved several times in quick succession - ([PR#371](https://github.com/trossr32/sonarr-radarr-lidarr-autosearch-browser-extension/pull/371)). Thanks to [manonstreet](https://github.com/manonstreet).
+- Fixed TVmaze showing no icons on show, countdown and show directory pages after its redesign.
+
 ## 3.3.0
 
 ### Added

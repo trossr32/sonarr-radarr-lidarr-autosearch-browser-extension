@@ -170,6 +170,7 @@ async function initRun(tabId, evt) {
                 'content/engines/integrations/rateyourmusic.js',
                 'content/engines/integrations/wikipedia.js',
                 'content/engines/integrations/orpheus.js',
+                'content/engines/integrations/nzbplanet.js',
                 'content/js/content_script.js'
             ]
         });
@@ -247,22 +248,32 @@ browser.runtime.onMessage.addListener(async (msg, sender) => {
     }
 });
 
+let menuRebuild = Promise.resolve();
+
+/**
+ * Rebuild the context menus once any rebuild already running has finished. Overlapping rebuilds (install, or several
+ * settings saves in a row) would create duplicate ids and could leave the menu showing the older settings.
+ * @param {Setting} settings
+ * @returns {Promise<void>}
+ */
+function buildMenus(settings) {
+    const rebuild = menuRebuild.then(() => rebuildMenus(settings));
+    menuRebuild = rebuild.catch(() => {});
+
+    return rebuild;
+}
+
 /**
  * Build the browser context menus (grouped by type, parity with Firefox)
  * @param {Setting} settings 
  */
-async function buildMenus(settings) {
+async function rebuildMenus(settings) {
     await browser.contextMenus?.removeAll();
 
     if (!browser.contextMenus || !settings?.config?.enabled || !settings?.config?.contextMenu) return;
 
     const enabledSites = (settings.sites || []).filter(site => site.enabled);
     if (enabledSites.length === 0) return;
-
-    // An optional access key lets the entry be given a letter that doesn't clash with the browser's own entries
-    const rootTitle = applyMenuAccessKey('Search Servarr', settings.config.contextMenuAccessKey);
-
-    browser.contextMenus.create({ title: rootTitle, id: 'sonarrRadarrLidarr', contexts: ['selection'] });
 
     function titleType(type) {
         if (!type) return '';
@@ -275,33 +286,60 @@ async function buildMenus(settings) {
         return `${type.charAt(0).toUpperCase()}${type.slice(1)}`;
     }
 
-    const groupsByType = enabledSites.reduce((acc, s) => {
-        const t = s.type || s.id;
-        (acc[t] ||= []).push(s);
-        return acc;
-    }, {});
+    // Selected text and links get separate trees: Firefox applies targetUrlPatterns to the whole entry, so sharing one
+    // tree would hide the selection entries there.
+    function buildTree({ sites, title, rootId, typeIdPrefix, siteIdSuffix, optionsFor }) {
+        if (sites.length === 0) return;
 
-    for (const type of Object.keys(groupsByType)) {
-        const group = groupsByType[type];
-        const typeTitle = titleType(type);
-        
-        if (group.length > 1) {
-            const parentId = `type-${type}`;
-            
-            browser.contextMenus.create({ title: typeTitle, id: parentId, parentId: 'sonarrRadarrLidarr', contexts: ['selection'] });
-            
-            for (const site of group) {
-                const label = `Search ${site.name || typeTitle}`;
-                
-                browser.contextMenus.create({ title: label, parentId, id: `${site.id}Menu`, contexts: ['selection'] });
+        const groupsByType = sites.reduce((acc, s) => {
+            const t = s.type || s.id;
+            (acc[t] ||= []).push(s);
+            return acc;
+        }, {});
+        const types = Object.keys(groupsByType);
+
+        // An optional access key lets the entry be given a letter that doesn't clash with the browser's own entries
+        const rootTitle = applyMenuAccessKey(title, settings.config.contextMenuAccessKey);
+
+        browser.contextMenus.create({ title: rootTitle, id: rootId, ...optionsFor(types) });
+
+        for (const type of types) {
+            const group = groupsByType[type];
+            const typeTitle = titleType(type);
+            const options = optionsFor([type]);
+            let parentId = rootId;
+
+            if (group.length > 1) {
+                parentId = `${typeIdPrefix}${type}`;
+                browser.contextMenus.create({ title: typeTitle, id: parentId, parentId: rootId, ...options });
             }
-        } else {
-            const site = group[0];
-            const label = `Search ${site.name || typeTitle}`;
-            
-            browser.contextMenus.create({ title: label, parentId: 'sonarrRadarrLidarr', id: `${site.id}Menu`, contexts: ['selection'] });
+
+            for (const site of group) {
+                browser.contextMenus.create({ title: `Search ${site.name || typeTitle}`, parentId, id: `${site.id}${siteIdSuffix}`, ...options });
+            }
         }
     }
+
+    buildTree({
+        sites: enabledSites,
+        title: 'Search Servarr',
+        rootId: 'sonarrRadarrLidarr',
+        typeIdPrefix: 'type-',
+        siteIdSuffix: 'Menu',
+        optionsFor: () => ({ contexts: ['selection'] })
+    });
+
+    buildTree({
+        sites: enabledSites.filter(site => linkTargetPatterns[site.type || site.id]),
+        title: 'Search Servarr for this link',
+        rootId: 'sonarrRadarrLidarrLink',
+        typeIdPrefix: 'link-type-',
+        siteIdSuffix: 'LinkMenu',
+        optionsFor: types => ({
+            contexts: ['link'],
+            targetUrlPatterns: [...new Set(types.flatMap(type => linkTargetPatterns[type]))]
+        })
+    });
 }
 
 /**
@@ -317,6 +355,12 @@ async function onClickHandler(info, tab) {
             await browser.tabs.create({
                 url: buildServarrSearchUrl(site, info.selectionText)
             });
+        }
+
+        if (info.menuItemId === `${site.id}LinkMenu`) {
+            const term = getSearchTermFromUrl(info.linkUrl, site.type || site.id);
+
+            if (term) await browser.tabs.create({ url: buildServarrSearchUrl(site, term) });
         }
     }
 }

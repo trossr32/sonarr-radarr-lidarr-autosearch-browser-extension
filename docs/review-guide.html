@@ -88,8 +88,8 @@
                 <p>This extension streamlines searching across user-hosted <em>Servarr</em> applications (Sonarr, Radarr, Lidarr, Readarr) by:</p>
                 <ul>
                     <li>Auto-searching Servarr when a user navigates to a URL containing <code>/add/new/&lt;term&gt;</code> (or similar): the term is forwarded to the app's own <code>?term=</code> search address, or typed into the search field on legacy Servarr versions.</li>
-                    <li>Adding context menu items to search selected text directly in any configured Servarr instance.</li>
-                    <li>Injecting small Servarr search icons/links into supported third-party media sites (IMDb, TMDb, TVDb, Trakt, TVmaze, MusicBrainz, Letterboxd, TV Calendar, Rotten Tomatoes, Metacritic, Simkl, IPTorrents, Last.fm, Allociné, SensCritique, Betaseries, Prime Video, Rate Your Music, MyAnimeList, Wikipedia, Orpheus — see the <a href="integrations.html">integrations gallery</a>).</li>
+                    <li>Adding context menu items to search selected text, or the media id or TV release name in a link, directly in any configured Servarr instance.</li>
+                    <li>Injecting small Servarr search icons/links into supported third-party media sites (IMDb, TMDb, TVDb, Trakt, TVmaze, MusicBrainz, Letterboxd, TV Calendar, Rotten Tomatoes, Metacritic, Simkl, IPTorrents, Last.fm, Allociné, SensCritique, Betaseries, Prime Video, Rate Your Music, MyAnimeList, Wikipedia, Orpheus, NZBPlanet — see the <a href="integrations.html">integrations gallery</a>).</li>
                     <li>Providing an options UI where users configure base URLs + API keys (optional) for automatic advanced selector configuration.</li>
                     <li>Backup &amp; restore of user settings via a dedicated options tab: exports a JSON file using a schema-versioned envelope; imports either the new envelope or legacy plain JSON with validation; supports merge or replace modes and a preview-changes diff.</li>
                 </ul>
@@ -152,7 +152,8 @@ grunt release</code></pre>
     "*://*.rottentomatoes.com/*", "*://*.senscritique.com/*", "*://*.simkl.com/*",
     "*://*.themoviedb.org/*", "*://*.thetvdb.com/*", "*://*.trakt.tv/*",
     "*://*.pogdesign.co.uk/*", "*://*.tvmaze.com/*", "*://*.wikipedia.org/*",
-    "*://*.orpheus.network/*"
+    "*://*.orpheus.network/*",
+    "*://*.nzbplanet.net/*"
 ],
 "optional_host_permissions": ["&lt;all_urls&gt;"]</code></pre>
                 <div class="table-wrap">
@@ -390,7 +391,7 @@ npm test</code></pre>
             </div>
             <div class="footer-bottom">
                 <span>Also answers to <a href="https://servarrsearch.app">servarrsearch.app</a> · Not affiliated with the Servarr projects.</span>
-                <span class="version" data-version>v3.3.0</span>
+                <span class="version" data-version>v3.4.0</span>
             </div>
         </div>
     </footer>

@@ -1,6 +1,6 @@
 {
     "name": "sonarr-radarr-autosearch-browser-extension",
-    "version": "3.3.0",
+    "version": "3.4.0",
     "devDependencies": {
         "@fortawesome/fontawesome-free": "^7.3.1",
         "@tailwindcss/cli": "^4.3.5",
