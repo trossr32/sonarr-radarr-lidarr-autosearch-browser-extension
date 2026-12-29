@@ -877,7 +877,7 @@ let linkTargetPatterns = (() => {
 
 /**
  * Get a search term from a link's URL: an exact one (e.g. 'imdb:tt0133093') if it contains an id, or for Sonarr the show's
- * title if it ends in a TV release name.
+ * title if it contains a TV release name.
  * @param {string} url
  * @param {string} siteType - TMDb numbers movies and TV shows separately, so an id is only used for the matching type
  * @returns {string} the search term, or '' if the URL has nothing this type can search for
@@ -908,11 +908,12 @@ let getSearchTermFromUrl = (url, siteType) => {
 
     if (siteType !== 'sonarr') return '';
 
-    const tvdb = link.match(/thetvdb\.com\/\S*[?&]tab=series&(?:\S*&)?id=([1-9]\d*)/i);
+    const tvdb = /thetvdb\.com\/\S*[?&]tab=series(?!\w)/i.test(link) && link.match(/thetvdb\.com\/\S*[?&]id=([1-9]\d*)/i);
     if (tvdb) return `tvdb:${tvdb[1]}`;
 
-    // everything before the season marker in a release name is the title
-    const release = link.match(/\/([^/?#]+?)\.S\d{1,2}(?:E\d{1,4}|(?=\.))[^/?#]*$/i);
+    // Everything before the season marker in a release name is the title. The name can be any path segment or query value,
+    // but not the host (e.g. 'cdn.s1.example.com').
+    const release = link.replace(/^[a-z]+:\/\/[^/?#]*/i, '').match(/[/=]([^/?#=]+?)\.S\d{1,2}(?:E\d{1,4}|(?![a-z0-9]))/i);
     return release ? release[1].replace(/[._+]+/g, ' ').replace(/\s*-+(?=\s|$)/g, '').trim() : '';
 };
 
